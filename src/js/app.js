@@ -987,10 +987,11 @@ function escapeHtml(str) {
     .replaceAll("'", '&#39;');
 }
 
-function renderSessionCard(weekNum, dayKey, session) {
+function renderSessionCard(weekNum, dayKey, session, nextSessionId = null) {
   const sessionId = `w${weekNum}_${dayKey}`;
   const workout = workoutsMap[sessionId];
   const isDone = !!(workout && workout.completed !== false);
+  const isNext = !isDone && nextSessionId === sessionId;
   const badgeClass = getZoneBadgeClass(session.zoneColor);
 
   let actualBlockHtml = '';
@@ -1005,11 +1006,11 @@ function renderSessionCard(weekNum, dayKey, session) {
 
     actualBlockHtml = `
       <div class="session-actual-box">
-        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.4rem;">
-          <span style="font-size:0.72rem; font-weight:700; color:var(--emerald); text-transform:uppercase; letter-spacing:0.04em;">
-            ✓ Datos reales vs objetivo (${escapeHtml(workout.date || '')})
+        <div class="row-between">
+          <span class="success-text" style="font-size: var(--text-sm);">
+            Datos reales vs objetivo (${escapeHtml(workout.date || '')})
           </span>
-          <span class="badge-pill badge-slate" style="font-size:0.65rem;">${sourceBadge} · ${rpeVal}</span>
+          <span class="badge-pill badge-slate">${sourceBadge} · ${rpeVal}</span>
         </div>
 
         <div class="session-actual-grid">
@@ -1023,43 +1024,49 @@ function renderSessionCard(weekNum, dayKey, session) {
           </div>
           <div class="actual-stat">
             <span class="actual-stat-label">Ritmo medio</span>
-            <span class="actual-stat-val mono" style="color:var(--cyan);">${paceVal}</span>
+            <span class="actual-stat-val mono accent-text">${paceVal}</span>
           </div>
           <div class="actual-stat">
             <span class="actual-stat-label">Pulso medio</span>
-            <span class="actual-stat-val mono" style="color:var(--rose);">${hrVal}${maxHrVal}</span>
+            <span class="actual-stat-val mono danger-text">${hrVal}${maxHrVal}</span>
           </div>
         </div>
 
-        ${workout.notes ? `<div style="font-size:0.74rem; color:var(--text-soft); font-style:italic;">“${escapeHtml(workout.notes)}”</div>` : ''}
+        ${workout.notes ? `<div class="muted-copy" style="font-style:italic;">“${escapeHtml(workout.notes)}”</div>` : ''}
       </div>
     `;
   }
 
+  const statusBadge = isDone
+    ? `<span class="badge-pill badge-emerald"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Completada</span>`
+    : isNext
+      ? '<span class="badge-pill badge-cyan">Siguiente</span>'
+      : '<span class="badge-pill badge-slate">Pendiente</span>';
+
   return `
-    <div class="session-card ${isDone ? 'completed' : ''}">
+    <div id="session-${sessionId}" class="session-card ${isDone ? 'completed' : ''} ${isNext ? 'is-next' : ''}">
       <div>
         <div class="session-top-row">
           <span class="badge-pill ${badgeClass}">${escapeHtml(session.zone)}</span>
-          ${isDone ? '<span class="badge-pill badge-emerald">Completada</span>' : '<span class="badge-pill badge-slate">Pendiente</span>'}
+          ${statusBadge}
         </div>
 
         <h4 class="session-title">${escapeHtml(session.type)}</h4>
 
         <div class="session-details">
-          <div><strong style="color:var(--text-muted);">Calentamiento:</strong> ${escapeHtml(session.warmup)}</div>
+          <div><strong class="muted-copy">Calentamiento:</strong> ${escapeHtml(session.warmup)}</div>
           <div class="session-main-block">
-            <strong style="color:var(--cyan); display:block; margin-bottom:0.2rem;">Objetivo Bloque Principal:</strong>
+            <strong class="accent-text" style="display:block; margin-bottom: var(--space-1);">Objetivo Bloque Principal:</strong>
             ${escapeHtml(session.main)}
           </div>
-          <div><strong style="color:var(--text-muted);">Vuelta a la calma:</strong> ${escapeHtml(session.cooldown)}</div>
+          <div><strong class="muted-copy">Vuelta a la calma:</strong> ${escapeHtml(session.cooldown)}</div>
         </div>
       </div>
 
-      <div style="display:flex; flex-direction:column; gap:0.65rem;">
+      <div style="display:flex; flex-direction:column; gap: var(--space-3);">
         ${actualBlockHtml}
         <div class="session-actions">
-          <span style="font-size:0.72rem; color:var(--text-dim);">
+          <span class="muted-copy">
             ${isDone ? 'Puedes editar datos o subir otro .gpx' : 'Sube .gpx de Zepp o registra manualmente'}
           </span>
           <button
@@ -1080,11 +1087,14 @@ function renderWeeks() {
   if (!container) return;
 
   const phaseLabels = {
-    1: 'Fase 1 · Base y Adaptación',
-    2: 'Fase 2 · Fondo 15K',
-    3: 'Fase 3 · Pico Específico',
-    4: 'Fase 4 · Tapering',
+    1: 'Fase 1 · Base y Adaptación (Sem 1–5)',
+    2: 'Fase 2 · Fondo 15K (Sem 6–11)',
+    3: 'Fase 3 · Pico Específico (Sem 12–16)',
+    4: 'Fase 4 · Tapering (Sem 17–18)',
   };
+
+  const nextPending = findNextPendingSession();
+  const nextSessionId = nextPending ? nextPending.sessionId : null;
 
   const filtered = trainingPlan.filter((w) => {
     const matchesPhase = currentPhaseFilter === 'all' || String(w.phase) === currentPhaseFilter;
@@ -1102,43 +1112,69 @@ function renderWeeks() {
 
   if (filtered.length === 0) {
     container.innerHTML = `
-      <div class="card" style="text-align:center; color:var(--text-muted); padding:2rem;">
+      <div class="card" style="text-align:center; color:var(--text-muted); padding:var(--space-8);">
         No se encontraron semanas con esos filtros${searchQuery ? ` para "${escapeHtml(searchQuery)}"` : ''}.
       </div>
     `;
     return;
   }
 
-  container.innerHTML = filtered
-    .map(
-      (w) => `
-      <article id="week-${w.week}" class="week-card ${w.highlight ? 'week-card--highlight' : ''}">
-        <div class="week-header">
-          <div>
-            <div class="week-meta">
-              <span class="mono" style="font-size:0.75rem; font-weight:700; text-transform:uppercase; color:var(--cyan);">Semana ${w.week}</span>
-              <span style="color:var(--text-dim);">•</span>
-              <span style="font-size:0.76rem; color:var(--text-muted); font-weight:500;">${escapeHtml(w.dates)}</span>
-              <span class="badge-pill badge-slate" style="font-size:0.66rem;">${phaseLabels[w.phase]}</span>
-              ${w.badge ? `<span class="badge-pill badge-cyan" style="font-size:0.66rem;">${escapeHtml(w.badge)}</span>` : ''}
+  // Agrupar semanas por fase para cabeceras pegajosas claras
+  const phasesMap = new Map();
+  for (const w of filtered) {
+    if (!phasesMap.has(w.phase)) phasesMap.set(w.phase, []);
+    phasesMap.get(w.phase).push(w);
+  }
+
+  container.innerHTML = Array.from(phasesMap.entries())
+    .map(([phaseNum, weeks]) => {
+      const totalPhaseWeeks = trainingPlan.filter((w) => w.phase === phaseNum);
+      const totalPhaseSessions = totalPhaseWeeks.length * 2;
+      const doneInPhase = totalPhaseWeeks.reduce((acc, w) => {
+        return acc + (workoutsMap[`w${w.week}_d1`] ? 1 : 0) + (workoutsMap[`w${w.week}_d2`] ? 1 : 0);
+      }, 0);
+
+      const weeksHtml = weeks
+        .map(
+          (w) => `
+          <article id="week-${w.week}" class="week-card ${w.highlight ? 'week-card--highlight' : ''}">
+            <div class="week-header">
+              <div>
+                <div class="week-meta">
+                  <span class="mono accent-text" style="font-weight:700; text-transform:uppercase;">Semana ${w.week}</span>
+                  <span class="muted-copy">•</span>
+                  <span class="muted-copy">${escapeHtml(w.dates)}</span>
+                  ${w.badge ? `<span class="badge-pill badge-cyan">${escapeHtml(w.badge)}</span>` : ''}
+                </div>
+                <h3 class="section-heading" style="margin-top:var(--space-1);">${escapeHtml(w.title)}</h3>
+                <p class="section-subheading">${escapeHtml(w.focus)}</p>
+              </div>
+
+              <div class="week-spacing-tag">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+                <span>${escapeHtml(w.spacingRule)}</span>
+              </div>
             </div>
-            <h3 class="section-heading" style="font-size:1.02rem; margin-top:0.35rem;">${escapeHtml(w.title)}</h3>
-            <p class="section-subheading" style="font-size:0.76rem;">${escapeHtml(w.focus)}</p>
-          </div>
 
-          <div class="week-spacing-tag">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
-            <span>${escapeHtml(w.spacingRule)}</span>
-          </div>
-        </div>
+            <div class="sessions-grid">
+              ${renderSessionCard(w.week, 'd1', w.day1, nextSessionId)}
+              ${renderSessionCard(w.week, 'd2', w.day2, nextSessionId)}
+            </div>
+          </article>
+        `
+        )
+        .join('');
 
-        <div class="sessions-grid">
-          ${renderSessionCard(w.week, 'd1', w.day1)}
-          ${renderSessionCard(w.week, 'd2', w.day2)}
+      return `
+        <div class="phase-group" data-phase-group="${phaseNum}">
+          <div class="phase-sticky-header">
+            <h3 class="phase-sticky-title">${phaseLabels[phaseNum]}</h3>
+            <span class="mono muted-copy">${doneInPhase} / ${totalPhaseSessions} sesiones</span>
+          </div>
+          ${weeksHtml}
         </div>
-      </article>
-    `
-    )
+      `;
+    })
     .join('');
 }
 
@@ -1532,12 +1568,28 @@ function setupEvents() {
     if (!btn) return;
     currentPhaseFilter = btn.getAttribute('data-phase');
     document.querySelectorAll('#phaseFilterGroup .filter-btn').forEach((b) => {
-      b.classList.toggle('active', b === btn);
+      const isSelected = b === btn;
+      b.classList.toggle('active', isSelected);
+      b.setAttribute('aria-pressed', String(isSelected));
     });
     renderWeeks();
   });
 
-  // Filtro de estado y búsqueda
+  // Filtro de estado (segmented control + select oculto sincronizado) y búsqueda
+  document.getElementById('statusFilterGroup')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-status]');
+    if (!btn) return;
+    currentStatusFilter = btn.getAttribute('data-status');
+    document.querySelectorAll('#statusFilterGroup .filter-btn').forEach((b) => {
+      const isSelected = b === btn;
+      b.classList.toggle('active', isSelected);
+      b.setAttribute('aria-pressed', String(isSelected));
+    });
+    const sel = document.getElementById('statusFilterSelect');
+    if (sel) sel.value = currentStatusFilter;
+    renderWeeks();
+  });
+
   document.getElementById('statusFilterSelect').addEventListener('change', (e) => {
     currentStatusFilter = e.target.value;
     renderWeeks();

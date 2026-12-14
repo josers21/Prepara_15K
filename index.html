@@ -384,27 +384,33 @@
           </div>
 
           <div class="plan-search-wrap">
-            <select id="statusFilterSelect" class="select" aria-label="Filtrar por estado">
+            <select id="statusFilterSelect" class="sr-only" aria-hidden="true" tabindex="-1">
               <option value="all">Estado: Todas</option>
               <option value="pending">Solo pendientes</option>
               <option value="completed">Solo completadas</option>
             </select>
+            <div class="filter-pills" id="statusFilterGroup" role="group" aria-label="Filtrar sesiones por estado">
+              <button type="button" data-status="all" class="filter-btn active" aria-pressed="true">Todas</button>
+              <button type="button" data-status="pending" class="filter-btn" aria-pressed="false">Pendientes</button>
+              <button type="button" data-status="completed" class="filter-btn" aria-pressed="false">Completadas</button>
+            </div>
             <input
               id="searchInput"
-              type="text"
+              type="search"
               placeholder="Buscar semana, bloque, km..."
+              aria-label="Buscar semanas o sesiones"
               class="input"
               style="min-width: 13rem;"
             />
           </div>
         </div>
 
-        <div class="filter-pills" id="phaseFilterGroup">
-          <button type="button" data-phase="all" class="filter-btn active">Todas (18)</button>
-          <button type="button" data-phase="1" class="filter-btn">Fase 1 · Base (Sem 1–5)</button>
-          <button type="button" data-phase="2" class="filter-btn">Fase 2 · Fondo 15K (Sem 6–11)</button>
-          <button type="button" data-phase="3" class="filter-btn">Fase 3 · Pico Específico (Sem 12–16)</button>
-          <button type="button" data-phase="4" class="filter-btn">Fase 4 · Tapering (Sem 17–18)</button>
+        <div class="filter-pills filter-pills--scroll" id="phaseFilterGroup" role="group" aria-label="Filtrar por fase">
+          <button type="button" data-phase="all" class="filter-btn active" aria-pressed="true">Todas (18)</button>
+          <button type="button" data-phase="1" class="filter-btn" aria-pressed="false">Fase 1 · Base (Sem 1–5)</button>
+          <button type="button" data-phase="2" class="filter-btn" aria-pressed="false">Fase 2 · Fondo 15K (Sem 6–11)</button>
+          <button type="button" data-phase="3" class="filter-btn" aria-pressed="false">Fase 3 · Pico (Sem 12–16)</button>
+          <button type="button" data-phase="4" class="filter-btn" aria-pressed="false">Fase 4 · Tapering (Sem 17–18)</button>
         </div>
       </div>
 
