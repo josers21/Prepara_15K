@@ -471,6 +471,7 @@ export const trainingPlan = [
 // ==================== CONSTANTES Y ESTADO ====================
 const STORAGE_KEY_V2 = 'norwegian_15k_valencia_2027_v2';
 const LEGACY_STORAGE_KEY_V1 = 'norwegian_15k_valencia_2027_v1';
+const THEME_STORAGE_KEY = 'prepara15k_theme';
 
 let workoutsMap = loadInitialWorkouts();
 let currentPhaseFilter = 'all';
@@ -737,11 +738,62 @@ function updateDashboard() {
   renderEvolutionChart();
 }
 
+function getThemeColors() {
+  const styles = getComputedStyle(document.documentElement);
+  return {
+    pace: styles.getPropertyValue('--chart-pace').trim() || '#38bdf8',
+    hr: styles.getPropertyValue('--chart-hr').trim() || '#fb7185',
+    target: styles.getPropertyValue('--chart-target').trim() || '#34d399',
+    grid: styles.getPropertyValue('--chart-grid').trim() || 'rgba(148,163,184,0.12)',
+    axis: styles.getPropertyValue('--chart-axis').trim() || '#94a3b8',
+    dotStroke: styles.getPropertyValue('--chart-dot-stroke').trim() || '#0c1425',
+  };
+}
+
+function getPreferredTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
+  } catch {
+    // Ignorar storage bloqueado
+  }
+  return window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+}
+
+function applyTheme(theme, persist = false) {
+  const resolved = theme === 'light' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', resolved);
+
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    metaTheme.setAttribute('content', resolved === 'light' ? '#f4f6f9' : '#020617');
+  }
+
+  if (persist) {
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, resolved);
+    } catch {
+      // Ignorar
+    }
+  }
+
+  const toggleBtn = document.getElementById('themeToggleBtn');
+  if (toggleBtn) {
+    const isLight = resolved === 'light';
+    toggleBtn.setAttribute('aria-label', isLight ? 'Cambiar a tema oscuro' : 'Cambiar a tema claro');
+    toggleBtn.setAttribute('aria-pressed', String(isLight));
+    toggleBtn.querySelector('.icon-sun')?.classList.toggle('hidden', isLight);
+    toggleBtn.querySelector('.icon-moon')?.classList.toggle('hidden', !isLight);
+  }
+}
+
 function renderEvolutionChart() {
   const container = document.getElementById('evolutionChartContainer');
   const tooltip = document.getElementById('chartTooltip');
   if (!container) return;
   if (tooltip) tooltip.classList.add('hidden');
+
+  const colors = getThemeColors();
 
   const points = getSortedWorkoutsForMetrics(currentChartFilter).filter(
     (w) => Number(w.avgPaceSecPerKm) > 0 || Number(w.avgHr) > 0
@@ -804,9 +856,9 @@ function renderEvolutionChart() {
       const paceTick = minPace + t * (maxPace - minPace);
       const hrTick = maxHr - t * (maxHr - minHr);
       return `
-        <line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${width - pad.right}" y2="${y.toFixed(1)}" stroke="#1e293b" stroke-dasharray="4 4" stroke-width="1" />
-        <text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#22d3ee" font-size="10" font-family="JetBrains Mono, monospace">${formatPace(paceTick)}</text>
-        <text x="${width - pad.right + 8}" y="${(y + 4).toFixed(1)}" text-anchor="start" fill="#fb7185" font-size="10" font-family="JetBrains Mono, monospace">${Math.round(hrTick)}</text>
+        <line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${width - pad.right}" y2="${y.toFixed(1)}" stroke="${colors.grid}" stroke-dasharray="4 4" stroke-width="1" />
+        <text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="${colors.pace}" font-size="11" font-family="JetBrains Mono, monospace">${formatPace(paceTick)}</text>
+        <text x="${width - pad.right + 8}" y="${(y + 4).toFixed(1)}" text-anchor="start" fill="${colors.hr}" font-size="11" font-family="JetBrains Mono, monospace">${Math.round(hrTick)}</text>
       `;
     })
     .join('');
@@ -816,8 +868,8 @@ function renderEvolutionChart() {
   if (330 >= minPace && 330 <= maxPace) {
     const ty = yForPace(330);
     targetPaceLine = `
-      <line x1="${pad.left}" y1="${ty.toFixed(1)}" x2="${width - pad.right}" y2="${ty.toFixed(1)}" stroke="#10b981" stroke-opacity="0.45" stroke-dasharray="6 4" stroke-width="1.2" />
-      <text x="${pad.left + 6}" y="${(ty - 4).toFixed(1)}" fill="#34d399" font-size="9.5" font-family="JetBrains Mono, monospace">Obj 15K (05:30)</text>
+      <line x1="${pad.left}" y1="${ty.toFixed(1)}" x2="${width - pad.right}" y2="${ty.toFixed(1)}" stroke="${colors.target}" stroke-opacity="0.55" stroke-dasharray="6 4" stroke-width="1.25" />
+      <text x="${pad.left + 6}" y="${(ty - 5).toFixed(1)}" fill="${colors.target}" font-size="10.5" font-weight="600" font-family="JetBrains Mono, monospace">Obj 15K (05:30)</text>
     `;
   }
 
@@ -839,7 +891,7 @@ function renderEvolutionChart() {
       if (i % stepX !== 0 && i !== points.length - 1) return '';
       const x = xForIndex(i);
       const shortLbl = `S${p.week}${p.dayKey === 'd1' ? '·1' : '·2'}`;
-      return `<text x="${x.toFixed(1)}" y="${height - 10}" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="JetBrains Mono, monospace">${shortLbl}</text>`;
+      return `<text x="${x.toFixed(1)}" y="${height - 10}" text-anchor="middle" fill="${colors.axis}" font-size="11" font-family="JetBrains Mono, monospace">${shortLbl}</text>`;
     })
     .join('');
 
@@ -847,14 +899,14 @@ function renderEvolutionChart() {
   const paceDotsSvg = paceCoords
     .map(
       (c) =>
-        `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.5" fill="#22d3ee" stroke="#020617" stroke-width="1.5" />`
+        `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.5" fill="${colors.pace}" stroke="${colors.dotStroke}" stroke-width="1.5" />`
     )
     .join('');
 
   const hrDotsSvg = hrCoords
     .map(
       (c) =>
-        `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.5" fill="#fb7185" stroke="#020617" stroke-width="1.5" />`
+        `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.5" fill="${colors.hr}" stroke="${colors.dotStroke}" stroke-width="1.5" />`
     )
     .join('');
 
@@ -869,8 +921,8 @@ function renderEvolutionChart() {
     <svg viewBox="0 0 ${width} ${height}" class="chart-svg" role="img" aria-label="Evolución Ritmo Medio vs Pulso Medio">
       ${gridLinesSvg}
       ${targetPaceLine}
-      ${pacePath ? `<path d="${pacePath}" fill="none" stroke="#22d3ee" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />` : ''}
-      ${hrPath ? `<path d="${hrPath}" fill="none" stroke="#fb7185" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 0" />` : ''}
+      ${pacePath ? `<path d="${pacePath}" fill="none" stroke="${colors.pace}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+      ${hrPath ? `<path d="${hrPath}" fill="none" stroke="${colors.hr}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />` : ''}
       ${paceDotsSvg}
       ${hrDotsSvg}
       ${xLabelsSvg}
@@ -892,10 +944,10 @@ function renderEvolutionChart() {
       const distStr = item.distanceKm ? `${Number(item.distanceKm).toFixed(2)} km` : '--';
 
       tooltip.innerHTML = `
-        <div style="font-weight:700; color:#fff; margin-bottom:2px;">Sem ${item.week} (${item.dayKey === 'd1' ? 'Día 1' : 'Día 2'})</div>
-        <div style="color:#94a3b8; font-size:0.68rem; margin-bottom:4px;">${item.date || ''} · ${distStr}</div>
-        <div class="mono" style="color:#22d3ee;">Ritmo: <strong>${paceStr}</strong></div>
-        <div class="mono" style="color:#fb7185;">Pulso: <strong>${hrStr}</strong></div>
+        <div class="tooltip-title">Sem ${item.week} (${item.dayKey === 'd1' ? 'Día 1' : 'Día 2'})</div>
+        <div class="tooltip-meta">${escapeHtml(item.date || '')} · ${distStr}</div>
+        <div class="mono tooltip-pace">Ritmo: <strong>${paceStr}</strong></div>
+        <div class="mono tooltip-hr">Pulso: <strong>${hrStr}</strong></div>
       `;
 
       const xSvg = xForIndex(idx);
@@ -1602,6 +1654,29 @@ function setupEvents() {
     }
   });
   window.addEventListener('offline', updateSyncBadge);
+
+  // Tema claro / oscuro
+  applyTheme(getPreferredTheme(), false);
+  document.getElementById('themeToggleBtn')?.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+    const next = current === 'light' ? 'dark' : 'light';
+    applyTheme(next, true);
+    renderEvolutionChart();
+  });
+
+  window.matchMedia?.('(prefers-color-scheme: light)').addEventListener('change', (e) => {
+    let hasSaved = false;
+    try {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      hasSaved = saved === 'light' || saved === 'dark';
+    } catch {
+      hasSaved = false;
+    }
+    if (!hasSaved) {
+      applyTheme(e.matches ? 'light' : 'dark', false);
+      renderEvolutionChart();
+    }
+  });
 
   // PWA Install Prompt
   const installBtn = document.getElementById('installPwaBtn');

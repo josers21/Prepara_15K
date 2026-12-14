@@ -1,14 +1,28 @@
 <!DOCTYPE html>
-<html lang="es" class="dark">
+<html lang="es" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Plan 15K Valencia Abierta al Mar · Método Noruego (25 Abr 2027)</title>
   <meta name="description" content="PWA modular para el seguimiento del plan de entrenamiento Noruego 18 semanas hacia la 15K Valencia Abierta al Mar (25 Abr 2027)." />
   <meta name="theme-color" content="#020617" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="15K Noruego" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('prepara15k_theme');
+        var theme = (saved === 'light' || saved === 'dark')
+          ? saved
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'light' ? '#f4f6f9' : '#020617');
+      } catch (e) {}
+    })();
+  </script>
 
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./public/icons/icon.svg" />
@@ -48,6 +62,16 @@
 
         <button id="installPwaBtn" type="button" class="btn btn-primary btn-sm hidden">
           Instalar App
+        </button>
+
+        <button id="themeToggleBtn" type="button" class="btn btn-icon" aria-label="Cambiar a tema claro" aria-pressed="false" title="Cambiar tema">
+          <svg class="icon-sun hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
         </button>
 
         <button id="exportJsonBtn" type="button" class="btn btn-sm" title="Exportar copia de seguridad JSON">
