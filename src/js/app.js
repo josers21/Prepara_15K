@@ -1004,6 +1004,75 @@ function escapeHtml(str) {
     .replaceAll("'", '&#39;');
 }
 
+function parseTargetHrRule(session) {
+  const text = `${session.main || ''} ${session.zone || ''}`;
+  const rangeMatch = text.match(/(\d{3})\s*[–-]\s*(\d{3})\s*lpm/i);
+  if (rangeMatch) {
+    return {
+      min: Number(rangeMatch[1]),
+      max: Number(rangeMatch[2]),
+      isIntervals: /\d+\s*x\s*\d+/i.test(session.type || ''),
+    };
+  }
+  const capMatch = text.match(/[≤<]\s*(\d{3})\s*lpm/i);
+  if (capMatch) {
+    return { min: null, max: Number(capMatch[1]), isIntervals: false };
+  }
+  const zoneStr = session.zone || '';
+  if (zoneStr.includes('Z1')) return { min: null, max: 140, isIntervals: false };
+  if (zoneStr.includes('Z2')) return { min: null, max: 155, isIntervals: false };
+  if (zoneStr.includes('Z3')) return { min: 156, max: 169, isIntervals: false };
+  if (zoneStr.includes('Z4')) return { min: 170, max: 185, isIntervals: /\d+\s*x\s*\d+/i.test(session.type || '') };
+  return null;
+}
+
+function parseTargetPaceRange(session) {
+  const m = (session.zone || '').match(/(\d+:\d{2})\s*[–-]\s*(\d+:\d{2})/);
+  if (!m) return null;
+  const minPace = parsePaceToSeconds(m[1]);
+  const maxPace = parsePaceToSeconds(m[2]);
+  if (!minPace || !maxPace) return null;
+  return { minPace, maxPace };
+}
+
+function evaluateZoneCompliance(session, workout) {
+  if (!workout) return null;
+  const hr = Number(workout.avgHr);
+  const hrRule = parseTargetHrRule(session);
+
+  if (Number.isFinite(hr) && hr > 0 && hrRule) {
+    if (hrRule.min === null) {
+      if (hr <= hrRule.max + 3) {
+        return { status: 'ok', label: `Pulso en zona (≤ ${hrRule.max} lpm)` };
+      }
+      return { status: 'high', label: `Pulso elevado (+${hr - hrRule.max} lpm sobre ${hrRule.max})` };
+    }
+
+    const lowTolerance = hrRule.isIntervals ? 18 : 4;
+    if (hr > hrRule.max + 3) {
+      return { status: 'high', label: `Por encima de zona (+${hr - hrRule.max} lpm)` };
+    }
+    if (hr < hrRule.min - lowTolerance) {
+      return { status: 'low', label: `Pulso conservador (${hr} lpm)` };
+    }
+    return { status: 'ok', label: 'En zona objetivo' };
+  }
+
+  const paceSec = Number(workout.avgPaceSecPerKm);
+  const paceRange = parseTargetPaceRange(session);
+  if (Number.isFinite(paceSec) && paceSec > 0 && paceRange) {
+    if (paceSec < paceRange.minPace - 5) {
+      return { status: 'high', label: 'Ritmo más vivo del objetivo' };
+    }
+    if (paceSec > paceRange.max + 8) {
+      return { status: 'low', label: 'Ritmo más suave del objetivo' };
+    }
+    return { status: 'ok', label: 'Ritmo en zona objetivo' };
+  }
+
+  return null;
+}
+
 function renderSessionCard(weekNum, dayKey, session, nextSessionId = null) {
   const sessionId = `w${weekNum}_${dayKey}`;
   const workout = workoutsMap[sessionId];
@@ -1020,6 +1089,17 @@ function renderSessionCard(weekNum, dayKey, session, nextSessionId = null) {
     const maxHrVal = workout.maxHr ? ` (máx ${workout.maxHr})` : '';
     const rpeVal = workout.rpe ? `RPE ${workout.rpe}/10` : 'RPE --';
     const sourceBadge = workout.source === 'gpx' ? 'GPX Zepp' : 'Manual';
+    const compliance = evaluateZoneCompliance(session, workout);
+
+    const complianceIcons = {
+      ok: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>',
+      high: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+      low: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="8 12 12 16 16 12"/><line x1="12" y1="8" x2="12" y2="16"/></svg>',
+    };
+
+    const complianceHtml = compliance
+      ? `<div class="compliance-pill compliance-pill--${compliance.status}">${complianceIcons[compliance.status]}<span>${escapeHtml(compliance.label)}</span></div>`
+      : '';
 
     actualBlockHtml = `
       <div class="session-actual-box">
@@ -1029,6 +1109,7 @@ function renderSessionCard(weekNum, dayKey, session, nextSessionId = null) {
           </span>
           <span class="badge-pill badge-slate">${sourceBadge} · ${rpeVal}</span>
         </div>
+        ${complianceHtml}
 
         <div class="session-actual-grid">
           <div class="actual-stat">
