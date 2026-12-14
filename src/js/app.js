@@ -558,22 +558,32 @@ function showToast(message) {
 function updateSyncBadge() {
   const dot = document.getElementById('syncDot');
   const label = document.getElementById('authBtnLabel');
-  if (!dot || !label) return;
+  const mobileDot = document.getElementById('mobileSyncDot');
+  const mobileLabel = document.getElementById('mobileAuthLabel');
 
-  dot.className = 'sync-dot';
+  let stateClass = 'local';
+  let desktopText = isFirebaseConfigured() ? 'Conectar nube' : 'Solo local';
+  let mobileText = isFirebaseConfigured() ? 'Nube' : 'Local';
+
   if (!navigator.onLine) {
-    dot.classList.add('offline');
-    label.textContent = currentUser ? 'Sin red (local)' : 'Offline (local)';
-    return;
-  }
-  if (currentUser) {
-    dot.classList.add('online');
+    stateClass = 'offline';
+    desktopText = currentUser ? 'Sin red (local)' : 'Offline (local)';
+    mobileText = 'Offline';
+  } else if (currentUser) {
+    stateClass = 'online';
     const shortName = currentUser.displayName || currentUser.email?.split('@')[0] || 'Nube';
-    label.textContent = `Nube · ${shortName}`;
-    return;
+    desktopText = `Nube · ${shortName}`;
+    mobileText = 'Conectado';
   }
-  dot.classList.add('local');
-  label.textContent = isFirebaseConfigured() ? 'Conectar nube' : 'Solo local';
+
+  if (dot && label) {
+    dot.className = `sync-dot ${stateClass}`;
+    label.textContent = desktopText;
+  }
+  if (mobileDot && mobileLabel) {
+    mobileDot.className = `sync-dot ${stateClass}`;
+    mobileLabel.textContent = mobileText;
+  }
 }
 
 function mergeCloudWorkouts(cloudMap) {
@@ -689,9 +699,11 @@ function updateDashboard() {
   const doneCount = allWorkouts.length;
   const pct = Math.round((doneCount / totalSessions) * 100);
 
-  // Header progress
+  // Header progress (desktop y móvil compacto)
   document.getElementById('progressText').textContent = `${doneCount} / ${totalSessions} sesiones (${pct}%)`;
   document.getElementById('progressBar').style.width = `${pct}%`;
+  const mobilePill = document.getElementById('mobileProgressPill');
+  if (mobilePill) mobilePill.textContent = `${pct}%`;
 
   // KPI 1: Progreso
   document.getElementById('kpiPct').textContent = `${pct}%`;
@@ -1766,6 +1778,20 @@ function setupEvents() {
   document.getElementById('footerExportBtn').addEventListener('click', exportBackupJson);
   document.getElementById('importJsonBtn').addEventListener('click', triggerImport);
   document.getElementById('footerImportBtn').addEventListener('click', triggerImport);
+
+  // Barra inferior móvil (< 640px)
+  document.getElementById('mobileRegisterBtn')?.addEventListener('click', (e) => {
+    const next = findNextPendingSession();
+    if (next) {
+      openWorkoutModal(next.sessionId, e.currentTarget);
+    } else {
+      document.getElementById('weeksContainer')?.scrollIntoView({ behavior: 'smooth' });
+      showToast('Todas las sesiones completadas');
+    }
+  });
+  document.getElementById('mobileExportBtn')?.addEventListener('click', exportBackupJson);
+  document.getElementById('mobileImportBtn')?.addEventListener('click', triggerImport);
+  document.getElementById('mobileAuthBtn')?.addEventListener('click', openAuthModal);
   document.getElementById('importJsonInput').addEventListener('change', (e) => {
     if (e.target.files?.[0]) {
       importBackupJson(e.target.files[0]);
