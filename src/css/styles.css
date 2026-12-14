@@ -1445,17 +1445,22 @@ body {
   }
 }
 
-/* ==================== MODALS ==================== */
+/* ==================== MODALS (Bottom Sheet móvil + Centrado escritorio) ==================== */
+body.modal-open {
+  overflow: hidden;
+}
+
 .modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 60;
   background: var(--backdrop);
   backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  padding: 1rem;
+  padding: 0;
   overflow-y: auto;
 }
 
@@ -1464,12 +1469,37 @@ body {
   max-width: 36rem;
   background: var(--surface-1);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   box-shadow: var(--shadow-lg);
   overflow: hidden;
-  max-height: 92vh;
+  max-height: 92dvh;
   display: flex;
   flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.modal-sheet-handle {
+  width: 40px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--border-strong);
+  margin: var(--space-2) auto 0;
+  flex-shrink: 0;
+}
+
+@media (min-width: 640px) {
+  .modal-backdrop {
+    align-items: center;
+    padding: var(--space-4);
+  }
+  .modal-panel {
+    border-radius: var(--radius-xl);
+    max-height: 90vh;
+    padding-bottom: 0;
+  }
+  .modal-sheet-handle {
+    display: none;
+  }
 }
 
 .modal-header {

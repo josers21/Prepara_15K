@@ -485,6 +485,7 @@ let unsubscribeCloud = null;
 let authTabMode = 'login';
 let deferredInstallPrompt = null;
 let toastTimer = null;
+let lastFocusedElement = null;
 
 // ==================== PERSISTENCIA LOCAL + MIGRACIÓN ====================
 function loadInitialWorkouts() {
@@ -1292,10 +1293,11 @@ function autoComputePaceInput() {
   }
 }
 
-function openWorkoutModal(sessionId) {
+function openWorkoutModal(sessionId, triggerEl = null) {
   const meta = getSessionMeta(sessionId);
   if (!meta) return;
 
+  lastFocusedElement = triggerEl || document.activeElement;
   activeSessionId = sessionId;
   const existing = workoutsMap[sessionId];
   currentGpxSource = existing?.source || 'manual';
@@ -1331,11 +1333,18 @@ function openWorkoutModal(sessionId) {
   deleteBtn.classList.toggle('hidden', !existing);
 
   document.getElementById('workoutModal').classList.remove('hidden');
+  document.body.classList.add('modal-open');
+  document.getElementById('closeWorkoutModalBtn')?.focus();
 }
 
 function closeWorkoutModal() {
   document.getElementById('workoutModal').classList.add('hidden');
+  document.body.classList.remove('modal-open');
   activeSessionId = null;
+  if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+    lastFocusedElement.focus();
+    lastFocusedElement = null;
+  }
 }
 
 async function handleGpxUpload(file) {
@@ -1366,12 +1375,20 @@ async function handleGpxUpload(file) {
 
 // ==================== MODAL DE AUTH FIREBASE ====================
 function openAuthModal() {
+  lastFocusedElement = document.activeElement;
   renderAuthModalState();
   document.getElementById('authModal').classList.remove('hidden');
+  document.body.classList.add('modal-open');
+  document.getElementById('closeAuthModalBtn')?.focus();
 }
 
 function closeAuthModal() {
   document.getElementById('authModal').classList.add('hidden');
+  document.body.classList.remove('modal-open');
+  if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+    lastFocusedElement.focus();
+    lastFocusedElement = null;
+  }
 }
 
 function renderAuthModalState() {
@@ -1813,6 +1830,16 @@ function setupEvents() {
     await signOutUser();
     closeAuthModal();
     showToast('Sesión cerrada (modo local activo)');
+  });
+
+  // Cierre de modales con tecla Escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (!document.getElementById('workoutModal').classList.contains('hidden')) {
+      closeWorkoutModal();
+    } else if (!document.getElementById('authModal').classList.contains('hidden')) {
+      closeAuthModal();
+    }
   });
 
   // Online / Offline

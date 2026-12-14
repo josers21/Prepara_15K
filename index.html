@@ -512,23 +512,27 @@
   <!-- MODAL: REGISTRAR / EDITAR ENTRENO -->
   <div id="workoutModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="workoutModalTitle">
     <div class="modal-panel">
+      <div class="modal-sheet-handle" aria-hidden="true"></div>
       <div class="modal-header">
         <div>
           <span id="workoutModalZone" class="badge-pill badge-amber">Z3</span>
-          <h3 id="workoutModalTitle" class="section-heading" style="font-size: 1rem; margin-top: 0.35rem;">Registrar entreno</h3>
-          <p id="workoutModalTarget" class="section-subheading" style="font-size: 0.75rem;"></p>
+          <h3 id="workoutModalTitle" class="section-heading" style="margin-top: var(--space-1);">Registrar entreno</h3>
+          <p id="workoutModalTarget" class="section-subheading"></p>
         </div>
-        <button id="closeWorkoutModalBtn" type="button" class="btn btn-ghost btn-sm" aria-label="Cerrar modal">✕</button>
+        <button id="closeWorkoutModalBtn" type="button" class="btn btn-ghost btn-icon" aria-label="Cerrar modal de entreno">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
 
       <form id="workoutForm" class="modal-body">
         <!-- Carga GPX Zepp -->
         <div>
-          <label for="gpxFileInput" id="gpxDropzone" class="gpx-dropzone" style="display: block;">
+          <label for="gpxFileInput" id="gpxDropzone" class="gpx-dropzone" style="display: flex; flex-direction: column; align-items: center; gap: var(--space-1);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="accent-text" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
             <div class="accent-text">
               Importar archivo .gpx de Zepp / Amazfit
             </div>
-            <div class="muted-copy" style="margin-top: var(--space-1);">
+            <div class="muted-copy">
               Haz clic o arrastra tu .gpx aquí para autorrellenar distancia, tiempo, ritmo y pulso
             </div>
           </label>
@@ -595,12 +599,15 @@
   <!-- MODAL: CUENTA Y SINCRONIZACIÓN FIREBASE -->
   <div id="authModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
     <div class="modal-panel" style="max-width: 28rem;">
+      <div class="modal-sheet-handle" aria-hidden="true"></div>
       <div class="modal-header">
         <div>
           <span class="badge-pill badge-cyan">Nube &amp; Respaldo</span>
-          <h3 id="authModalTitle" class="section-heading" style="font-size: 1rem; margin-top: 0.35rem;">Sincronización con Firebase</h3>
+          <h3 id="authModalTitle" class="section-heading" style="margin-top: var(--space-1);">Sincronización con Firebase</h3>
         </div>
-        <button id="closeAuthModalBtn" type="button" class="btn btn-ghost btn-sm" aria-label="Cerrar modal">✕</button>
+        <button id="closeAuthModalBtn" type="button" class="btn btn-ghost btn-icon" aria-label="Cerrar modal de cuenta">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
 
       <div class="modal-body">
