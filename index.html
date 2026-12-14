@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plan 15K Valencia Abierta al Mar · Método Noruego (25 Abr 2027)</title>
+  <meta name="description" content="PWA modular para el seguimiento del plan de entrenamiento Noruego 18 semanas hacia la 15K Valencia Abierta al Mar (25 Abr 2027)." />
+  <meta name="theme-color" content="#020617" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="15K Noruego" />
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./public/icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./public/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./public/icons/icon-192.png" />
+
+  <!-- Tipografías (con fallback nativo offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./src/css/styles.css" />
+</head>
+<body>
+
+  <!-- Barra superior fija -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-wrap">
+        <div class="brand-badge">15K</div>
+        <div>
+          <h1 class="brand-title">15K Abierta al Mar · Método Noruego</h1>
+          <p class="brand-subtitle">21 Dic 2026 → 25 Abr 2027 · 2 Días/Semana</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="header-progress">
+          <div class="header-progress-meta">
+            <div class="header-progress-label">Progreso total</div>
+            <div id="progressText" class="header-progress-value mono">0 / 36 sesiones (0%)</div>
+          </div>
+          <div class="progress-track">
+            <div id="progressBar" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <button id="installPwaBtn" type="button" class="btn btn-primary btn-sm hidden">
+          Instalar App
+        </button>
+
+        <button id="exportJsonBtn" type="button" class="btn btn-sm" title="Exportar copia de seguridad JSON">
+          Exportar .json
+        </button>
+
+        <button id="importJsonBtn" type="button" class="btn btn-sm" title="Importar copia de seguridad JSON">
+          Importar .json
+        </button>
+        <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+
+        <button id="authStatusBtn" type="button" class="btn btn-sm">
+          <span id="syncDot" class="sync-dot local"></span>
+          <span id="authBtnLabel">Solo local</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+
+    <!-- DASHBOARD SUPERIOR: KPIs + GRÁFICA RITMO VS PULSO -->
+    <section class="dashboard-section" aria-label="Dashboard de progreso">
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-card--accent">
+          <span class="kpi-label">Plan Completado</span>
+          <div id="kpiPct" class="kpi-value mono">0%</div>
+          <div id="kpiSessions" class="kpi-sub mono">0 / 36 sesiones hechas</div>
+          <div class="kpi-bar">
+            <div id="kpiPctBar" class="kpi-bar-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">Kilómetros Acumulados</span>
+          <div id="kpiTotalKm" class="kpi-value mono">0.0 km</div>
+          <div id="kpiAvgKm" class="kpi-sub">Media: -- km / sesión</div>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">Ritmo Medio Real</span>
+          <div id="kpiAvgPace" class="kpi-value mono">--:--</div>
+          <div class="kpi-sub">Objetivo 15K: <strong class="mono" style="color: var(--emerald);">05:30 /km</strong></div>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">Pulso y Esfuerzo Medio</span>
+          <div id="kpiAvgHr" class="kpi-value mono">-- lpm</div>
+          <div id="kpiAvgRpe" class="kpi-sub">RPE medio: -- / 10</div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <h2 class="section-heading" style="font-size: 1rem;">Evolución: Ritmo Medio vs Pulso Medio</h2>
+            <p class="section-subheading">Sigue la eficiencia aeróbica (ritmo más rápido a menor pulso) a lo largo de tus sesiones registradas.</p>
+          </div>
+          <div class="chart-header" style="gap: 0.75rem;">
+            <div class="chart-legend">
+              <span class="legend-item">
+                <span class="legend-swatch" style="background: var(--cyan);"></span>
+                Ritmo (min/km, eje izq.)
+              </span>
+              <span class="legend-item">
+                <span class="legend-swatch" style="background: var(--rose);"></span>
+                Pulso (lpm, eje der.)
+              </span>
+            </div>
+            <div class="filter-pills" id="chartFilterGroup">
+              <button type="button" data-chart-filter="all" class="filter-btn active">Todas</button>
+              <button type="button" data-chart-filter="d1" class="filter-btn">Día 1 (Umbral)</button>
+              <button type="button" data-chart-filter="d2" class="filter-btn">Día 2 (Tirada)</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="evolutionChartWrap" class="chart-wrap">
+          <div id="chartTooltip" class="chart-tooltip hidden"></div>
+          <div id="evolutionChartContainer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 0. SEMANA PREVIA DE DESCARGA (14 - 20 DIC 2026) -->
+    <section class="preweek-banner">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.45rem;">
+        <span class="badge-pill badge-sky">Semana Previa · 14 – 20 Dic 2026</span>
+        <span style="font-size: 0.76rem; color: var(--text-muted);">Descarga y recuperación post-10K</span>
+      </div>
+      <h2 class="section-heading" style="font-size: 1.05rem;">Cero carrera por obligación: solo soltar piernas en bici</h2>
+      <p style="margin: 0.4rem 0 0; font-size: 0.84rem; color: var(--text-soft); line-height: 1.6;">
+        Esta semana toca recuperar agujetas, tendones y la ampolla del pie. Tus desplazamientos diarios ida y vuelta a la uni en bici (<strong>~13–15 km suaves</strong>) ya cumplen la función de descarga activa sin impacto. Si vas el jueves a la San Silvestre UPV (3K), tómatela solo de risas con tu amigo. <strong>El plan arranca oficialmente el lunes 21 de diciembre.</strong>
+      </p>
+    </section>
+
+    <!-- 1. PANEL DE RESUMEN Y OBJETIVO -->
+    <section class="summary-grid">
+      <div class="summary-card">
+        <div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
+            <span class="kpi-label">Referencia Base 10K</span>
+            <span class="badge-pill badge-slate">13 Dic 2026</span>
+          </div>
+          <div class="summary-big-num mono">00:57:29</div>
+          <p style="margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--cyan); font-weight: 600;">Ritmo neto: 5:44 min/km</p>
+        </div>
+        <div class="summary-meta-list">
+          <div class="summary-meta-row">
+            <span>Estrategia 10K:</span>
+            <span style="color: var(--text-main); font-weight: 600;">Negativo (Km 10 en 5:14)</span>
+          </div>
+          <div class="summary-meta-row">
+            <span>Pulso medio / máx:</span>
+            <span class="mono" style="color: var(--text-main); font-weight: 600;">172 / 194 lpm</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-card summary-card--goal">
+        <div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
+            <span class="kpi-label" style="color: var(--emerald);">Objetivo 15K Valencia</span>
+            <span class="badge-pill badge-emerald">Dom 25 Abr 2027</span>
+          </div>
+          <div class="summary-big-num mono">01:22:30</div>
+          <p style="margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--emerald); font-weight: 600;">Ritmo medio objetivo: ~5:30 min/km</p>
+        </div>
+        <div class="summary-meta-list" style="border-color: rgba(16, 185, 129, 0.22);">
+          <div class="summary-meta-row">
+            <span>Cajón de salida:</span>
+            <span style="color: var(--emerald); font-weight: 600;">+1:15 (delante del cajón)</span>
+          </div>
+          <div class="summary-meta-row">
+            <span>Horquilla realista:</span>
+            <span class="mono" style="color: var(--text-main); font-weight: 600;">1:21:00 – 1:24:00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-card summary-card--spacing">
+        <div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
+            <span class="kpi-label" style="color: var(--amber);">Descanso Entre Sesiones</span>
+            <span class="badge-pill badge-amber">Sin días fijos</span>
+          </div>
+          <div style="font-size: 1.05rem; font-weight: 700; color: #fff; margin-top: 0.45rem;">Separación mínima Día 1 ↔ Día 2</div>
+          <div style="display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.65rem;">
+            <div class="spacing-pill-row">
+              <span style="color: #fcd34d; font-weight: 600;">Día 1 (Umbral) → Día 2:</span>
+              <span class="mono" style="font-weight: 700; color: #fff;">48 – 72 h</span>
+            </div>
+            <div class="spacing-pill-row">
+              <span style="color: var(--sky); font-weight: 600;">Día 2 (≤60') → Día 1:</span>
+              <span class="mono" style="font-weight: 700; color: #fff;">24 – 48 h</span>
+            </div>
+            <div class="spacing-pill-row">
+              <span style="color: var(--emerald); font-weight: 600;">Día 2 (&gt;65') → Día 1:</span>
+              <span class="mono" style="font-weight: 700; color: #fff;">48 – 72 h</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ZONAS CALIBRADAS -->
+    <section style="display: flex; flex-direction: column; gap: 0.85rem;">
+      <div>
+        <h2 class="section-heading">Tus 5 Zonas de Ritmo y Pulso (Reloj · FC máx. 200 lpm)</h2>
+        <p class="section-subheading">Alineadas exactamente con las zonas de tu reloj Amazfit Active 3. En el método noruego importa más respetar el pulso que exprimir segundos.</p>
+      </div>
+
+      <div class="zones-grid">
+        <div class="zone-card zone-card--z1">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="kpi-label" style="color: var(--text-soft);">Z1 · Recuperación</span>
+            <span style="width: 10px; height: 10px; border-radius: 9999px; background: var(--text-muted);"></span>
+          </div>
+          <div class="zone-pace mono">&gt; 6:45</div>
+          <div style="font-size: 0.74rem; color: var(--text-muted);">min/km · Calentar / Soltar</div>
+          <div class="zone-hr-pill mono badge-slate">♥ ≤ 140 lpm</div>
+          <p style="margin: 0.65rem 0 0; font-size: 0.76rem; color: var(--text-muted); line-height: 1.55;">
+            Calentamientos, vueltas a la calma, descarga activa y desplazamientos suaves en bici.
+          </p>
+        </div>
+
+        <div class="zone-card zone-card--z2">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="kpi-label" style="color: var(--sky);">Z2 · Rodaje / Tirada Larga</span>
+            <span style="width: 10px; height: 10px; border-radius: 9999px; background: var(--sky);"></span>
+          </div>
+          <div class="zone-pace mono">6:15 – 6:45</div>
+          <div style="font-size: 0.74rem; color: var(--text-muted);">min/km · Base Aeróbica</div>
+          <div class="zone-hr-pill mono badge-sky">♥ 141 – 155 lpm</div>
+          <p style="margin: 0.65rem 0 0; font-size: 0.76rem; color: var(--text-muted); line-height: 1.55;">
+            Ritmo conversacional para tu Día 2 y construir fondo hasta 13–14 km sin castigar tendones.
+          </p>
+        </div>
+
+        <div class="zone-card zone-card--z3">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="kpi-label" style="color: var(--emerald);">Z3 · Ritmo Objetivo 15K</span>
+            <span style="width: 10px; height: 10px; border-radius: 9999px; background: var(--emerald);"></span>
+          </div>
+          <div class="zone-pace mono">5:28 – 5:40</div>
+          <div style="font-size: 0.74rem; color: var(--text-muted);">min/km · Ritmo de Crucero</div>
+          <div class="zone-hr-pill mono badge-emerald">♥ 156 – 169 lpm</div>
+          <p style="margin: 0.65rem 0 0; font-size: 0.76rem; color: var(--text-muted); line-height: 1.55;">
+            Tu ritmo objetivo del 25 de abril (~5:30/km). Debe sentirse firme pero sostenible más de una hora.
+          </p>
+        </div>
+
+        <div class="zone-card zone-card--z4">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="kpi-label" style="color: var(--amber);">Z4 · Umbral Noruego</span>
+            <span style="width: 10px; height: 10px; border-radius: 9999px; background: var(--amber);"></span>
+          </div>
+          <div class="zone-pace mono">5:12 – 5:28</div>
+          <div style="font-size: 0.74rem; color: var(--text-muted);">min/km · Sub-Umbral y LT2</div>
+          <div class="zone-hr-pill mono badge-amber">♥ 170 – 185 lpm</div>
+          <p style="margin: 0.65rem 0 0; font-size: 0.76rem; color: var(--text-muted); line-height: 1.55;">
+            <strong>Motor de mejora (Día 1).</strong> Exigente pero bajo control (~170–182 lpm): acabas con margen para 1 o 2 bloques más.
+          </p>
+        </div>
+
+        <div class="zone-card zone-card--z5">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="kpi-label" style="color: var(--rose);">Z5 · Cierre / Competición</span>
+            <span style="width: 10px; height: 10px; border-radius: 9999px; background: var(--rose);"></span>
+          </div>
+          <div class="zone-pace mono">&lt; 5:12</div>
+          <div style="font-size: 0.74rem; color: var(--text-muted);">min/km · Remate Final</div>
+          <div class="zone-hr-pill mono badge-rose">♥ 186 – 200 lpm</div>
+          <p style="margin: 0.65rem 0 0; font-size: 0.76rem; color: var(--text-muted); line-height: 1.55;">
+            Reservado solo para los últimos 2–3 km del 15K si llegas con gasolina o carreras cortas. No entrenar aquí.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. GUÍA DETALLADA DE SEPARACIÓN, BICI Y GYM -->
+    <section class="guide-card">
+      <button type="button" id="toggleGuideBtn" class="guide-toggle-btn">
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+          <span class="badge-pill badge-amber" style="width: 2rem; height: 2rem; justify-content: center; border-radius: 0.65rem;">⏱</span>
+          <div>
+            <h2 class="section-heading" style="font-size: 0.96rem;">Guía de Separación entre Día 1 y Día 2 + Encaje con Bici y Gym</h2>
+            <p class="section-subheading" style="font-size: 0.75rem;">Cómo organizar la semana sin días fijos según qué sesión hagas primero</p>
+          </div>
+        </div>
+        <span id="guideChevron" class="badge-pill badge-slate">Ocultar</span>
+      </button>
+
+      <div id="recoveryGuideBody" class="guide-body">
+        <div class="guide-grid-3">
+          <div class="guide-box" style="border-color: rgba(245, 158, 11, 0.25);">
+            <div class="kpi-label" style="color: var(--amber);">Opción A · Primero Día 1 (Umbral)</div>
+            <div class="mono" style="font-size: 0.98rem; font-weight: 800; color: #fff; margin: 0.35rem 0;">Esperar mínimo 48 – 72 h</div>
+            <p style="margin: 0; font-size: 0.75rem; color: var(--text-muted); line-height: 1.55;">
+              Tras una sesión de umbral (20–35 min de bloques exigentes), hay fatiga neuromuscular y glucogénica. Deja al menos <strong>2 días completos</strong> antes de la tirada larga (ej. Día 1 martes → Día 2 viernes o sábado).
+            </p>
+          </div>
+
+          <div class="guide-box" style="border-color: rgba(56, 189, 248, 0.25);">
+            <div class="kpi-label" style="color: var(--sky);">Opción B1 · Primero Día 2 (≤ 60 min)</div>
+            <div class="mono" style="font-size: 0.98rem; font-weight: 800; color: #fff; margin: 0.35rem 0;">Esperar mínimo 24 – 48 h</div>
+            <p style="margin: 0; font-size: 0.75rem; color: var(--text-muted); line-height: 1.55;">
+              En Fase 1 (tiradas suaves de 40–60 min en Z2, ≤ 155 lpm), el desgaste es bajo. Si te notas fresco, puedes hacer el Día 1 de umbral tras <strong>1 día de margen</strong> (ej. Día 2 lunes → Día 1 miércoles).
+            </p>
+          </div>
+
+          <div class="guide-box" style="border-color: rgba(16, 185, 129, 0.25);">
+            <div class="kpi-label" style="color: var(--emerald);">Opción B2 · Primero Día 2 (&gt; 65 min)</div>
+            <div class="mono" style="font-size: 0.98rem; font-weight: 800; color: #fff; margin: 0.35rem 0;">Esperar mínimo 48 – 72 h</div>
+            <p style="margin: 0; font-size: 0.75rem; color: var(--text-muted); line-height: 1.55;">
+              A partir de febrero/marzo, cuando la tirada larga sube a <strong>65–85 min (11–13,5 km)</strong> o incluye tramo final a ritmo 15K, el impacto articular exige <strong>48–72 h</strong> antes de meter calidad de umbral.
+            </p>
+          </div>
+        </div>
+
+        <div class="guide-grid-2">
+          <div class="guide-box" style="display: flex; gap: 0.75rem; align-items: flex-start;">
+            <span class="badge-pill badge-cyan" style="flex-shrink: 0;">BICI UNI</span>
+            <p style="margin: 0; font-size: 0.76rem; color: var(--text-soft); line-height: 1.55;">
+              Tus <strong>13–15 km diarios ida y vuelta a la uni</strong> a ritmo tranquilo suman volumen aeróbico sin impacto y ayudan a lavar piernas tras el Día 1 o Día 2. Solo evita ir picado/esprintando el día previo al umbral.
+            </p>
+          </div>
+          <div class="guide-box" style="display: flex; gap: 0.75rem; align-items: flex-start;">
+            <span class="badge-pill badge-rose" style="flex-shrink: 0;">GIMNASIO</span>
+            <p style="margin: 0; font-size: 0.76rem; color: var(--text-soft); line-height: 1.55;">
+              No hagas <strong>Día 1 (Umbral)</strong> ni <strong>Tirada Larga (&gt;65')</strong> justo el día siguiente a entrenar pierna pesada (sentadillas, peso muerto, zancadas). Ideal: fuerza de pierna el mismo día por la tarde tras correr, o con 48 h de separación.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PLAN SEMANA A SEMANA (18 SEMANAS) -->
+    <section style="display: flex; flex-direction: column; gap: 1rem;">
+      <div class="plan-controls">
+        <div class="plan-controls-top">
+          <div>
+            <h2 class="section-heading">Planificación de 18 Semanas (21 Dic 2026 – 25 Abr 2027)</h2>
+            <p class="section-subheading">Sin días fijos: registra tus entrenos con un archivo .gpx de Zepp o manualmente.</p>
+          </div>
+
+          <div class="plan-search-wrap">
+            <select id="statusFilterSelect" class="select" aria-label="Filtrar por estado">
+              <option value="all">Estado: Todas</option>
+              <option value="pending">Solo pendientes</option>
+              <option value="completed">Solo completadas</option>
+            </select>
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="Buscar semana, bloque, km..."
+              class="input"
+              style="min-width: 13rem;"
+            />
+          </div>
+        </div>
+
+        <div class="filter-pills" id="phaseFilterGroup">
+          <button type="button" data-phase="all" class="filter-btn active">Todas (18)</button>
+          <button type="button" data-phase="1" class="filter-btn">Fase 1 · Base (Sem 1–5)</button>
+          <button type="button" data-phase="2" class="filter-btn">Fase 2 · Fondo 15K (Sem 6–11)</button>
+          <button type="button" data-phase="3" class="filter-btn">Fase 3 · Pico Específico (Sem 12–16)</button>
+          <button type="button" data-phase="4" class="filter-btn">Fase 4 · Tapering (Sem 17–18)</button>
+        </div>
+      </div>
+
+      <div id="weeksContainer" class="weeks-list"></div>
+    </section>
+
+    <!-- 5. CALCULADORA DE PARCIALES 15K -->
+    <section class="card" style="display: flex; flex-direction: column; gap: 1.15rem;">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.9rem;">
+        <div>
+          <h2 class="section-heading">Calculadora de Parciales 15K Abierta al Mar</h2>
+          <p class="section-subheading">Simula tu paso por el Km 5, Km 10 y Meta (Km 15) en ritmo uniforme o estrategia en negativo.</p>
+        </div>
+
+        <div class="calc-controls">
+          <div class="calc-control-box">
+            <label for="targetTimeSelect" style="font-weight: 600; color: var(--text-soft);">Tiempo 15K:</label>
+            <select id="targetTimeSelect" class="select mono" style="color: var(--cyan); font-weight: 700;">
+              <option value="01:26:00">1:26:00 (5:44/km · Conservador)</option>
+              <option value="01:25:00">1:25:00 (5:40/km)</option>
+              <option value="01:24:00">1:24:00 (5:36/km)</option>
+              <option value="01:22:30" selected>1:22:30 (5:30/km · Meta Principal)</option>
+              <option value="01:21:00">1:21:00 (5:24/km · Ambicioso)</option>
+              <option value="01:20:00">1:20:00 (5:20/km)</option>
+              <option value="01:18:45">1:18:45 (5:15/km)</option>
+            </select>
+          </div>
+
+          <div class="calc-control-box">
+            <label for="pacingModeSelect" style="font-weight: 600; color: var(--text-soft);">Estrategia:</label>
+            <select id="pacingModeSelect" class="select" style="color: var(--emerald); font-weight: 700;">
+              <option value="negative" selected>En Negativo (Progresivo)</option>
+              <option value="even">Ritmo Uniforme</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="calc-summary-grid">
+        <div class="calc-summary-item">
+          <div style="font-size: 0.74rem; color: var(--text-muted);">Ritmo Medio Global</div>
+          <div id="calcAvgPace" class="mono" style="font-size: 1.3rem; font-weight: 800; color: #fff; margin-top: 0.2rem;">05:30 /km</div>
+          <div id="calcModeLabel" style="font-size: 0.74rem; color: var(--text-muted); margin-top: 0.2rem;">Estrategia: Progresiva en negativo</div>
+        </div>
+
+        <div class="calc-summary-item">
+          <div style="font-size: 0.74rem; color: var(--text-muted);">Primer Terciado (Km 1–5)</div>
+          <div id="calcFirstBlock" class="mono" style="font-size: 1.3rem; font-weight: 800; color: var(--cyan); margin-top: 0.2rem;">05:36 /km</div>
+          <div id="calcFirstSplit" class="mono" style="font-size: 0.74rem; color: var(--text-muted); margin-top: 0.2rem;">Paso Km 5: 28:00</div>
+        </div>
+
+        <div class="calc-summary-item">
+          <div style="font-size: 0.74rem; color: var(--text-muted);">Tramo Final (Km 11–15)</div>
+          <div id="calcLastBlock" class="mono" style="font-size: 1.3rem; font-weight: 800; color: var(--emerald); margin-top: 0.2rem;">05:24 /km</div>
+          <div id="calcLastSplit" class="mono" style="font-size: 0.74rem; color: var(--text-muted); margin-top: 0.2rem;">Último 5K: 27:00</div>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="splits-table">
+          <thead>
+            <tr>
+              <th>Punto</th>
+              <th>Ritmo Tramo</th>
+              <th style="color: var(--emerald);">Tiempo Acumulado</th>
+              <th>Referencia de Sensación y Pulso</th>
+            </tr>
+          </thead>
+          <tbody id="splitsTableBody" class="mono"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="app-footer">
+      <span>Plan personalizado 15K Valencia Abierta al Mar · Método Noruego (2 días/semana)</span>
+      <div class="footer-actions">
+        <button id="footerExportBtn" type="button" class="btn btn-ghost btn-sm">Exportar JSON</button>
+        <button id="footerImportBtn" type="button" class="btn btn-ghost btn-sm">Importar JSON</button>
+        <button id="resetProgressBtn" type="button" class="btn btn-ghost btn-sm" style="color: var(--rose);">
+          Reiniciar progreso local
+        </button>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- MODAL: REGISTRAR / EDITAR ENTRENO -->
+  <div id="workoutModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="workoutModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <span id="workoutModalZone" class="badge-pill badge-amber">Z3</span>
+          <h3 id="workoutModalTitle" class="section-heading" style="font-size: 1rem; margin-top: 0.35rem;">Registrar entreno</h3>
+          <p id="workoutModalTarget" class="section-subheading" style="font-size: 0.75rem;"></p>
+        </div>
+        <button id="closeWorkoutModalBtn" type="button" class="btn btn-ghost btn-sm" aria-label="Cerrar modal">✕</button>
+      </div>
+
+      <form id="workoutForm" class="modal-body">
+        <!-- Carga GPX Zepp -->
+        <div>
+          <label for="gpxFileInput" id="gpxDropzone" class="gpx-dropzone" style="display: block;">
+            <div style="font-size: 0.82rem; font-weight: 700; color: var(--cyan);">
+              Importar archivo .gpx de Zepp / Amazfit
+            </div>
+            <div style="font-size: 0.73rem; color: var(--text-muted); margin-top: 0.2rem;">
+              Haz clic o arrastra tu .gpx aquí para autorrellenar distancia, tiempo, ritmo y pulso
+            </div>
+          </label>
+          <input id="gpxFileInput" type="file" accept=".gpx,application/gpx+xml,text/xml" class="hidden" />
+          <div id="gpxSummaryBanner" class="hidden" style="margin-top: 0.5rem; padding: 0.55rem 0.75rem; border-radius: 0.6rem; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); font-size: 0.74rem; color: var(--emerald);"></div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="wfDate" class="field-label">Fecha</label>
+            <input id="wfDate" type="date" class="input mono" required />
+          </div>
+
+          <div class="field">
+            <label for="wfDistance" class="field-label">Distancia (km)</label>
+            <input id="wfDistance" type="number" step="0.01" min="0.1" max="60" placeholder="ej. 9.45" class="input mono" required />
+          </div>
+
+          <div class="field">
+            <label for="wfDuration" class="field-label">Tiempo (MM:SS o H:MM:SS)</label>
+            <input id="wfDuration" type="text" placeholder="ej. 52:15" class="input mono" required />
+          </div>
+
+          <div class="field">
+            <label for="wfPace" class="field-label">Ritmo medio (min/km)</label>
+            <input id="wfPace" type="text" placeholder="ej. 05:32" class="input mono" />
+          </div>
+
+          <div class="field">
+            <label for="wfAvgHr" class="field-label">Pulso medio (lpm)</label>
+            <input id="wfAvgHr" type="number" min="50" max="225" placeholder="ej. 168" class="input mono" />
+          </div>
+
+          <div class="field">
+            <label for="wfMaxHr" class="field-label">Pulso máximo (lpm, opcional)</label>
+            <input id="wfMaxHr" type="number" min="50" max="230" placeholder="ej. 181" class="input mono" />
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Esfuerzo percibido · RPE (1 muy suave – 10 máximo)</span>
+          <div id="rpeSelector" class="rpe-grid"></div>
+          <input id="wfRpe" type="hidden" value="6" />
+        </div>
+
+        <div class="field">
+          <label for="wfNotes" class="field-label">Notas y sensaciones</label>
+          <textarea id="wfNotes" rows="2" placeholder="Sensaciones musculares, clima, zapatillas, si cumpliste la separación..." class="textarea"></textarea>
+        </div>
+
+        <div class="modal-footer" style="padding: 0.75rem 0 0; border-top: 1px solid var(--border-subtle); background: transparent;">
+          <button id="deleteWorkoutBtn" type="button" class="btn btn-danger btn-sm hidden">
+            Eliminar registro
+          </button>
+          <div style="display: flex; gap: 0.5rem; margin-left: auto;">
+            <button id="cancelWorkoutBtn" type="button" class="btn btn-sm">Cancelar</button>
+            <button type="submit" class="btn btn-primary btn-sm">Guardar entreno</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CUENTA Y SINCRONIZACIÓN FIREBASE -->
+  <div id="authModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-panel" style="max-width: 28rem;">
+      <div class="modal-header">
+        <div>
+          <span class="badge-pill badge-cyan">Nube &amp; Respaldo</span>
+          <h3 id="authModalTitle" class="section-heading" style="font-size: 1rem; margin-top: 0.35rem;">Sincronización con Firebase</h3>
+        </div>
+        <button id="closeAuthModalBtn" type="button" class="btn btn-ghost btn-sm" aria-label="Cerrar modal">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div id="firebaseNotConfiguredNotice" class="hidden" style="padding: 0.75rem; border-radius: 0.7rem; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); font-size: 0.76rem; color: #fcd34d; line-height: 1.55;">
+          <strong>Firebase pendiente de configurar:</strong> Estás en modo 100% local (todo se guarda en tu navegador). Cuando pegues tus credenciales en <code class="mono">src/js/firebase-config.js</code>, podrás sincronizar entre móvil y PC. Consulta <code class="mono">docs/README.md</code>.
+        </div>
+
+        <!-- Vista cuando NO hay sesión -->
+        <div id="authSignedOutView" style="display: flex; flex-direction: column; gap: 0.85rem;">
+          <button id="googleSignInBtn" type="button" class="btn" style="width: 100%; padding: 0.65rem; font-size: 0.82rem;">
+            Continuar con Google
+          </button>
+
+          <div style="text-align: center; font-size: 0.72rem; color: var(--text-dim);">o con correo electrónico</div>
+
+          <div class="auth-tabs">
+            <button type="button" id="authTabLogin" class="filter-btn active">Iniciar sesión</button>
+            <button type="button" id="authTabRegister" class="filter-btn">Crear cuenta</button>
+          </div>
+
+          <form id="emailAuthForm" style="display: flex; flex-direction: column; gap: 0.65rem;">
+            <div class="field">
+              <label for="authEmail" class="field-label">Correo electrónico</label>
+              <input id="authEmail" type="email" required placeholder="tu@correo.com" class="input" />
+            </div>
+            <div class="field">
+              <label for="authPassword" class="field-label">Contraseña (mín. 6 caracteres)</label>
+              <input id="authPassword" type="password" minlength="6" required placeholder="••••••••" class="input" />
+            </div>
+            <div id="authErrorMsg" class="hidden" style="font-size: 0.75rem; color: var(--rose);"></div>
+            <button id="emailAuthSubmitBtn" type="submit" class="btn btn-primary" style="width: 100%; padding: 0.62rem;">
+              Entrar
+            </button>
+          </form>
+        </div>
+
+        <!-- Vista cuando SÍ hay sesión -->
+        <div id="authSignedInView" class="hidden" style="display: flex; flex-direction: column; gap: 0.85rem;">
+          <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 0.75rem; padding: 0.85rem;">
+            <div style="font-size: 0.72rem; color: var(--emerald); font-weight: 700; text-transform: uppercase;">Sesión activa en la nube</div>
+            <div id="authUserEmail" class="mono" style="font-size: 0.88rem; color: #fff; font-weight: 700; margin-top: 0.25rem;"></div>
+            <div id="authUserUid" class="mono" style="font-size: 0.7rem; color: var(--text-muted); margin-top: 0.15rem;"></div>
+          </div>
+
+          <button id="forceSyncBtn" type="button" class="btn btn-emerald" style="width: 100%;">
+            Subir y sincronizar entrenos locales ahora
+          </button>
+
+          <button id="signOutBtn" type="button" class="btn btn-danger" style="width: 100%;">
+            Cerrar sesión
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast">Progreso guardado</div>
+
+  <script type="module" src="./src/js/app.js"></script>
+</body>
+</html>
