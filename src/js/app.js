@@ -2194,12 +2194,13 @@ function setupEvents() {
 
   // Tema claro / oscuro
   applyTheme(getPreferredTheme(), false);
-  document.getElementById('themeToggleBtn')?.addEventListener('click', () => {
+  document.getElementById('themeToggleBtn')?.addEventListener('click', (e) => {
     const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
     const next = current === 'light' ? 'dark' : 'light';
     applyTheme(next, true);
     renderEvolutionChart();
     renderWeeklyVolumeChart();
+    if (e.detail > 0) e.currentTarget.blur();
   });
 
   window.matchMedia?.('(prefers-color-scheme: light)').addEventListener('change', (e) => {
@@ -2252,12 +2253,15 @@ function setupAutoHideHeader() {
   const updateOnScroll = () => {
     ticking = false;
     const y = Math.max(0, window.scrollY || 0);
+    const hasKeyboardFocus =
+      header.contains(document.activeElement) &&
+      Boolean(document.activeElement?.matches?.(':focus-visible'));
 
     if (
       !mobileMq.matches ||
       reducedMotionMq.matches ||
       document.body.classList.contains('modal-open') ||
-      header.contains(document.activeElement) ||
+      hasKeyboardFocus ||
       y <= 12
     ) {
       showHeader();
@@ -2287,7 +2291,9 @@ function setupAutoHideHeader() {
     { passive: true }
   );
 
-  header.addEventListener('focusin', showHeader);
+  header.addEventListener('focusin', (e) => {
+    if (e.target?.matches?.(':focus-visible')) showHeader();
+  });
   mobileMq.addEventListener?.('change', () => {
     if (!mobileMq.matches) showHeader();
   });

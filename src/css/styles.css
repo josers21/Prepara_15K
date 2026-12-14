@@ -670,7 +670,9 @@ body {
     display: none;
   }
   html.header-hidden .app-header {
-    transform: translateY(-100%);
+    transform: translateY(calc(-100% - 8px));
+    box-shadow: none;
+    pointer-events: none;
   }
   html.header-hidden .phase-sticky-header {
     top: env(safe-area-inset-top, 0px);
