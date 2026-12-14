@@ -91,7 +91,10 @@
     </div>
   </header>
 
-  <main class="main-container">
+  <main id="mainContent" class="main-container">
+
+    <!-- HERO PRIORITARIO: PRÓXIMA SESIÓN PENDIENTE -->
+    <section id="nextSessionCard" class="hero-next-card" aria-label="Próxima sesión pendiente"></section>
 
     <!-- DASHBOARD SUPERIOR: KPIs + GRÁFICA RITMO VS PULSO -->
     <section class="dashboard-section" aria-label="Dashboard de progreso">
@@ -114,7 +117,7 @@
         <div class="kpi-card">
           <span class="kpi-label">Ritmo Medio Real</span>
           <div id="kpiAvgPace" class="kpi-value mono">--:--</div>
-          <div class="kpi-sub">Objetivo 15K: <strong class="mono" style="color: var(--emerald);">05:30 /km</strong></div>
+          <div class="kpi-sub">Objetivo 15K: <strong class="mono success-text">05:30 /km</strong></div>
         </div>
 
         <div class="kpi-card">

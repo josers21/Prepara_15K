@@ -1112,7 +1112,7 @@ function renderWeeks() {
   container.innerHTML = filtered
     .map(
       (w) => `
-      <article class="week-card ${w.highlight ? 'week-card--highlight' : ''}">
+      <article id="week-${w.week}" class="week-card ${w.highlight ? 'week-card--highlight' : ''}">
         <div class="week-header">
           <div>
             <div class="week-meta">
@@ -1142,8 +1142,80 @@ function renderWeeks() {
     .join('');
 }
 
+function findNextPendingSession() {
+  for (const w of trainingPlan) {
+    for (const dayKey of ['d1', 'd2']) {
+      const sessionId = `w${w.week}_${dayKey}`;
+      const existing = workoutsMap[sessionId];
+      if (!existing || existing.completed === false) {
+        return {
+          sessionId,
+          weekObj: w,
+          dayKey,
+          sessionObj: dayKey === 'd1' ? w.day1 : w.day2,
+        };
+      }
+    }
+  }
+  return null;
+}
+
+function renderNextSessionCard() {
+  const container = document.getElementById('nextSessionCard');
+  if (!container) return;
+
+  const totalSessions = trainingPlan.length * 2;
+  const doneCount = Object.values(workoutsMap).filter((w) => w && w.completed !== false).length;
+  const pct = Math.round((doneCount / totalSessions) * 100);
+  const next = findNextPendingSession();
+
+  if (!next) {
+    container.innerHTML = `
+      <div class="hero-next-top">
+        <div>
+          <span class="badge-pill badge-emerald">Plan completado</span>
+          <h2 class="section-heading" style="margin-top: var(--space-2);">Las 36 sesiones están registradas (${pct}%)</h2>
+          <p class="section-subheading">Todo listo para la 15K Valencia Abierta al Mar del 25 de abril de 2027.</p>
+        </div>
+        <button type="button" class="btn btn-primary" data-jump-week="18">Ver semana de carrera</button>
+      </div>
+    `;
+    return;
+  }
+
+  const badgeClass = getZoneBadgeClass(next.sessionObj.zoneColor);
+  container.innerHTML = `
+    <div class="hero-next-top">
+      <div class="meta-row">
+        <span class="badge-pill badge-cyan">Próxima sesión · Semana ${next.weekObj.week}</span>
+        <span class="badge-pill ${badgeClass}">${escapeHtml(next.sessionObj.zone)}</span>
+        <span class="muted-copy">${escapeHtml(next.weekObj.dates)}</span>
+      </div>
+      <span class="mono accent-text">${doneCount} / ${totalSessions} sesiones (${pct}%)</span>
+    </div>
+
+    <div class="hero-next-body">
+      <h2 class="section-heading">${escapeHtml(next.sessionObj.type)}</h2>
+      <p class="body-copy" style="margin-top: 0;">${escapeHtml(next.sessionObj.main)}</p>
+    </div>
+
+    <div class="hero-next-actions">
+      <span class="muted-copy">${escapeHtml(next.weekObj.spacingRule)}</span>
+      <div class="hero-next-btns">
+        <button type="button" class="btn" data-jump-week="${next.weekObj.week}">
+          Ir a semana ${next.weekObj.week}
+        </button>
+        <button type="button" class="btn btn-primary" data-open-workout="${next.sessionId}">
+          Registrar entreno
+        </button>
+      </div>
+    </div>
+  `;
+}
+
 function renderAll() {
   updateDashboard();
+  renderNextSessionCard();
   renderWeeks();
 }
 
@@ -1422,11 +1494,28 @@ function updateCalculator() {
 function setupEvents() {
   buildRpeSelector();
 
+  // Delegación para botones en la tarjeta Próxima Sesión
+  document.getElementById('nextSessionCard')?.addEventListener('click', (e) => {
+    const openBtn = e.target.closest('[data-open-workout]');
+    if (openBtn) {
+      openWorkoutModal(openBtn.getAttribute('data-open-workout'), openBtn);
+      return;
+    }
+    const jumpBtn = e.target.closest('[data-jump-week]');
+    if (jumpBtn) {
+      const weekNum = jumpBtn.getAttribute('data-jump-week');
+      const target = document.getElementById(`week-${weekNum}`);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  });
+
   // Delegación para botones "Registrar/Editar entreno"
   document.getElementById('weeksContainer').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-open-workout]');
     if (!btn) return;
-    openWorkoutModal(btn.getAttribute('data-open-workout'));
+    openWorkoutModal(btn.getAttribute('data-open-workout'), btn);
   });
 
   // Guía colapsable
