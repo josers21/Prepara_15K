@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Plan 15K Valencia Abierta al Mar · Método Noruego (25 Abr 2027)</title>
   <meta name="description" content="PWA modular para el seguimiento del plan de entrenamiento Noruego 18 semanas hacia la 15K Valencia Abierta al Mar (25 Abr 2027)." />
-  <meta name="theme-color" content="#020617" />
+  <meta name="theme-color" content="#0a0a0c" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="15K Noruego" />
@@ -19,7 +19,7 @@
           : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
         document.documentElement.setAttribute('data-theme', theme);
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', theme === 'light' ? '#f4f6f9' : '#020617');
+        if (meta) meta.setAttribute('content', theme === 'light' ? '#ffffff' : '#0a0a0c');
       } catch (e) {}
     })();
   </script>
@@ -39,29 +39,28 @@
 <body>
   <a href="#mainContent" class="skip-link">Saltar al contenido principal</a>
 
-  <!-- Barra superior fija -->
-  <header class="app-header">
+  <!-- Barra superior fija (en móvil se oculta al bajar y reaparece al subir) -->
+  <header id="appHeader" class="app-header">
     <div class="header-inner">
       <div class="brand-wrap">
-        <div class="brand-badge">15K</div>
         <div>
-          <h1 class="brand-title">15K Abierta al Mar · Método Noruego</h1>
-          <p class="brand-subtitle">21 Dic 2026 → 25 Abr 2027 · 2 Días/Semana</p>
+          <h1 class="brand-title">15K Valencia · Método Noruego</h1>
+          <p class="brand-subtitle">21 Dic 2026 – 25 Abr 2027 · Obj. 1:22:30</p>
         </div>
       </div>
 
       <div class="header-actions">
         <div class="header-progress desktop-only">
           <div class="header-progress-meta">
-            <div class="header-progress-label">Progreso total</div>
-            <div id="progressText" class="header-progress-value mono">0 / 36 sesiones (0%)</div>
+            <div class="header-progress-label">Progreso</div>
+            <div id="progressText" class="header-progress-value mono">0 / 36 (0%)</div>
           </div>
           <div class="progress-track">
             <div id="progressBar" class="progress-fill"></div>
           </div>
         </div>
 
-        <span id="mobileProgressPill" class="badge-pill badge-cyan mono mobile-only">0%</span>
+        <span id="mobileProgressPill" class="mono accent-text mobile-only" style="font-weight: 800;">0%</span>
 
         <button id="installPwaBtn" type="button" class="btn btn-primary btn-sm hidden">
           Instalar
@@ -96,62 +95,69 @@
 
   <main id="mainContent" class="main-container">
 
-    <!-- HERO PRIORITARIO: PRÓXIMA SESIÓN PENDIENTE -->
-    <section id="nextSessionCard" class="hero-next-card" aria-label="Próxima sesión pendiente"></section>
+    <!-- PROTAGONISTA HOY: PRÓXIMA SESIÓN PENDIENTE -->
+    <section id="nextSessionCard" class="hoy-session" aria-label="Entrenamiento de hoy"></section>
 
-    <!-- DASHBOARD SUPERIOR: KPIs + GRÁFICA RITMO VS PULSO -->
-    <section class="dashboard-section" aria-label="Dashboard de progreso">
-      <div class="kpi-grid">
-        <div class="kpi-card kpi-card--accent">
-          <span class="kpi-label">Plan Completado</span>
-          <div id="kpiPct" class="kpi-value mono">0%</div>
-          <div id="kpiSessions" class="kpi-sub mono">0 / 36 sesiones hechas</div>
-          <div class="kpi-bar">
-            <div id="kpiPctBar" class="kpi-bar-fill" style="width: 0%;"></div>
+    <!-- DASHBOARD HOY: PROGRESO + MÉTRICAS TABULARES + GRÁFICOS SIN MARCO -->
+    <section class="dashboard-section" aria-label="Resumen de entrenamiento">
+      <div class="hoy-progress-band">
+        <div class="hoy-progress-head">
+          <span class="kpi-label">Plan 18 semanas</span>
+          <div class="meta-row">
+            <span id="kpiSessions" class="mono muted-copy">0 / 36 sesiones</span>
+            <span id="kpiPct" class="hoy-progress-pct mono">0%</span>
           </div>
         </div>
-
-        <div class="kpi-card">
-          <span class="kpi-label">Kilómetros Acumulados</span>
-          <div id="kpiTotalKm" class="kpi-value mono">0.0 km</div>
-          <div id="kpiAvgKm" class="kpi-sub">Media: -- km / sesión</div>
-        </div>
-
-        <div class="kpi-card">
-          <span class="kpi-label">Ritmo Medio Real</span>
-          <div id="kpiAvgPace" class="kpi-value mono">--:--</div>
-          <div class="kpi-sub">Objetivo 15K: <strong class="mono success-text">05:30 /km</strong></div>
-        </div>
-
-        <div class="kpi-card">
-          <span class="kpi-label">Pulso y Esfuerzo Medio</span>
-          <div id="kpiAvgHr" class="kpi-value mono">-- lpm</div>
-          <div id="kpiAvgRpe" class="kpi-sub">RPE medio: -- / 10</div>
+        <div class="hoy-progress-track">
+          <div id="kpiPctBar" class="hoy-progress-fill" style="width: 0%;"></div>
         </div>
       </div>
 
-      <div class="chart-card">
+      <div class="kpi-strip">
+        <div class="kpi-cell">
+          <span class="kpi-label">Distancia</span>
+          <div id="kpiTotalKm" class="kpi-value mono">0.0 km</div>
+          <div id="kpiAvgKm" class="kpi-sub mono">Media -- km</div>
+        </div>
+
+        <div class="kpi-cell">
+          <span class="kpi-label">Ritmo medio</span>
+          <div id="kpiAvgPace" class="kpi-value mono">--:--</div>
+          <div class="kpi-sub">Obj. 15K <strong class="mono primary-strong">05:30/km</strong></div>
+        </div>
+
+        <div class="kpi-cell">
+          <span class="kpi-label">Pulso medio</span>
+          <div id="kpiAvgHr" class="kpi-value mono">-- lpm</div>
+          <div id="kpiAvgRpe" class="kpi-sub mono">RPE -- / 10</div>
+        </div>
+
+        <div class="kpi-cell">
+          <span class="kpi-label">Objetivo</span>
+          <div class="kpi-value mono">1:22:30</div>
+          <div class="kpi-sub">25 Abr 2027</div>
+        </div>
+      </div>
+
+      <div class="chart-section">
         <div class="chart-header">
           <div>
-            <h2 class="section-heading" style="font-size: 1rem;">Evolución: Ritmo Medio vs Pulso Medio</h2>
-            <p class="section-subheading">Sigue la eficiencia aeróbica (ritmo más rápido a menor pulso) a lo largo de tus sesiones registradas.</p>
-          </div>
-          <div class="chart-header" style="gap: 0.75rem;">
-            <div class="chart-legend">
+            <h2 class="section-heading">Ritmo vs. Pulso</h2>
+            <div class="chart-legend" style="margin-top: var(--space-1);">
               <span class="legend-item">
                 <span class="legend-swatch" style="background: var(--chart-pace);"></span>
-                Ritmo (min/km, eje izq.)
+                Ritmo (min/km)
               </span>
               <span class="legend-item">
                 <span class="legend-swatch" style="background: var(--chart-hr);"></span>
-                Pulso (lpm, eje der.)
+                Pulso (lpm)
               </span>
             </div>
-            <div class="filter-pills" id="chartFilterGroup" role="group" aria-label="Filtrar gráfico por tipo de sesión">
-              <button type="button" data-chart-filter="all" class="filter-btn active" aria-pressed="true">Todas</button>
-              <button type="button" data-chart-filter="d1" class="filter-btn" aria-pressed="false">Día 1 (Umbral)</button>
-              <button type="button" data-chart-filter="d2" class="filter-btn" aria-pressed="false">Día 2 (Tirada)</button>
-            </div>
+          </div>
+          <div class="chart-tabs" id="chartFilterGroup" role="group" aria-label="Filtrar gráfico por tipo de sesión">
+            <button type="button" data-chart-filter="all" class="chart-tab-btn active" aria-pressed="true">Todas</button>
+            <button type="button" data-chart-filter="d1" class="chart-tab-btn" aria-pressed="false">Umbral</button>
+            <button type="button" data-chart-filter="d2" class="chart-tab-btn" aria-pressed="false">Tirada</button>
           </div>
         </div>
 
@@ -161,13 +167,10 @@
         </div>
       </div>
 
-      <div class="chart-card">
+      <div class="chart-section">
         <div class="chart-header">
-          <div>
-            <h2 class="section-heading">Volumen Semanal (km por semana)</h2>
-            <p class="section-subheading">Kilómetros registrados entre Día 1 y Día 2 a lo largo de las 18 semanas.</p>
-          </div>
-          <span id="weeklyVolumeSummary" class="badge-pill badge-slate mono">0.0 km registrados</span>
+          <h2 class="section-heading">Volumen semanal (km)</h2>
+          <span id="weeklyVolumeSummary" class="mono muted-copy">0.0 km</span>
         </div>
 
         <div id="weeklyVolumeWrap" class="chart-wrap volume-chart-wrap">

@@ -700,14 +700,14 @@ function updateDashboard() {
   const pct = Math.round((doneCount / totalSessions) * 100);
 
   // Header progress (desktop y móvil compacto)
-  document.getElementById('progressText').textContent = `${doneCount} / ${totalSessions} sesiones (${pct}%)`;
+  document.getElementById('progressText').textContent = `${doneCount} / ${totalSessions} (${pct}%)`;
   document.getElementById('progressBar').style.width = `${pct}%`;
   const mobilePill = document.getElementById('mobileProgressPill');
   if (mobilePill) mobilePill.textContent = `${pct}%`;
 
   // KPI 1: Progreso
   document.getElementById('kpiPct').textContent = `${pct}%`;
-  document.getElementById('kpiSessions').textContent = `${doneCount} / ${totalSessions} sesiones hechas`;
+  document.getElementById('kpiSessions').textContent = `${doneCount} / ${totalSessions} sesiones`;
   document.getElementById('kpiPctBar').style.width = `${pct}%`;
 
   // KPI 2: Km totales
@@ -716,7 +716,7 @@ function updateDashboard() {
   const avgKm = withDist.length > 0 ? totalKm / withDist.length : 0;
   document.getElementById('kpiTotalKm').textContent = `${totalKm.toFixed(1)} km`;
   document.getElementById('kpiAvgKm').textContent =
-    withDist.length > 0 ? `Media: ${avgKm.toFixed(1)} km / sesión` : 'Media: -- km / sesión';
+    withDist.length > 0 ? `Media ${avgKm.toFixed(1)} km` : 'Media -- km';
 
   // KPI 3: Ritmo medio global (ponderado por km si hay duración y distancia)
   const withPace = allWorkouts.filter((w) => Number(w.avgPaceSecPerKm) > 0);
@@ -746,7 +746,7 @@ function updateDashboard() {
     : '--';
 
   document.getElementById('kpiAvgHr').textContent = avgHr ? `${avgHr} lpm` : '-- lpm';
-  document.getElementById('kpiAvgRpe').textContent = `RPE medio: ${avgRpe} / 10`;
+  document.getElementById('kpiAvgRpe').textContent = `RPE ${avgRpe} / 10`;
 
   renderEvolutionChart();
   renderWeeklyVolumeChart();
@@ -757,13 +757,13 @@ function getThemeColors() {
   return {
     pace: styles.getPropertyValue('--chart-pace').trim() || '#38bdf8',
     hr: styles.getPropertyValue('--chart-hr').trim() || '#fb7185',
-    target: styles.getPropertyValue('--chart-target').trim() || '#34d399',
-    grid: styles.getPropertyValue('--chart-grid').trim() || 'rgba(148,163,184,0.12)',
-    axis: styles.getPropertyValue('--chart-axis').trim() || '#94a3b8',
-    dotStroke: styles.getPropertyValue('--chart-dot-stroke').trim() || '#0c1425',
-    accent: styles.getPropertyValue('--accent').trim() || '#14b8a6',
-    success: styles.getPropertyValue('--success').trim() || '#34d399',
-    surface3: styles.getPropertyValue('--surface-3').trim() || '#1c2b47',
+    target: styles.getPropertyValue('--chart-target').trim() || '#4ade80',
+    grid: styles.getPropertyValue('--chart-grid').trim() || 'rgba(255,255,255,0.08)',
+    axis: styles.getPropertyValue('--chart-axis').trim() || '#a1a1aa',
+    dotStroke: styles.getPropertyValue('--chart-dot-stroke').trim() || '#0a0a0c',
+    accent: styles.getPropertyValue('--accent').trim() || '#ff5714',
+    success: styles.getPropertyValue('--success').trim() || '#22c55e',
+    surface3: styles.getPropertyValue('--surface-3').trim() || '#24242c',
   };
 }
 
@@ -783,7 +783,7 @@ function applyTheme(theme, persist = false) {
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
-    metaTheme.setAttribute('content', resolved === 'light' ? '#f4f6f9' : '#020617');
+    metaTheme.setAttribute('content', resolved === 'light' ? '#ffffff' : '#0a0a0c');
   }
 
   if (persist) {
@@ -819,11 +819,7 @@ function renderEvolutionChart() {
   if (points.length === 0) {
     container.innerHTML = `
       <div class="chart-empty">
-        <div class="chart-empty-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-        </div>
-        <strong class="primary-strong">Sin sesiones con ritmo o pulso todavía</strong>
-        <span>Pulsa <strong>Registrar entreno</strong> en cualquier sesión (subiendo un <code class="mono">.gpx</code> de Zepp o introduciendo los datos) para visualizar aquí tu evolución.</span>
+        Sin sesiones con ritmo o pulso todavía. Registra un entreno o importa un <code class="mono">.gpx</code> para ver la curva.
       </div>
     `;
     return;
@@ -1022,11 +1018,7 @@ function renderWeeklyVolumeChart() {
   if (maxKm === 0) {
     container.innerHTML = `
       <div class="chart-empty">
-        <div class="chart-empty-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-        </div>
-        <strong class="primary-strong">Sin kilómetros semanales todavía</strong>
-        <span>Conforme registres sesiones con distancia, aquí verás las barras de volumen de las 18 semanas.</span>
+        Sin kilómetros registrados. El volumen acumulado de las 18 semanas aparecerá aquí al registrar distancia.
       </div>
     `;
     return;
@@ -1435,13 +1427,11 @@ function renderNextSessionCard() {
 
   if (!next) {
     container.innerHTML = `
-      <div class="hero-next-top">
-        <div>
-          <span class="badge-pill badge-emerald">Plan completado</span>
-          <h2 class="section-heading" style="margin-top: var(--space-2);">Las 36 sesiones están registradas (${pct}%)</h2>
-          <p class="section-subheading">Todo listo para la 15K Valencia Abierta al Mar del 25 de abril de 2027.</p>
-        </div>
-        <button type="button" class="btn btn-primary" data-jump-week="18">Ver semana de carrera</button>
+      <div class="hoy-eyebrow">PLAN COMPLETADO · ${doneCount}/${totalSessions} (${pct}%)</div>
+      <h2 class="hoy-title">Ciclo terminado</h2>
+      <p class="hoy-presc">Todas las sesiones hasta la 15K Valencia del 25 de abril de 2027 están registradas.</p>
+      <div class="hoy-actions">
+        <button type="button" class="btn btn-primary hoy-cta-primary" data-jump-week="18">Ver semana de carrera</button>
       </div>
     `;
     return;
@@ -1449,30 +1439,24 @@ function renderNextSessionCard() {
 
   const badgeClass = getZoneBadgeClass(next.sessionObj.zoneColor);
   container.innerHTML = `
-    <div class="hero-next-top">
-      <div class="meta-row">
-        <span class="badge-pill badge-cyan">Próxima sesión · Semana ${next.weekObj.week}</span>
-        <span class="badge-pill ${badgeClass}">${escapeHtml(next.sessionObj.zone)}</span>
-        <span class="muted-copy">${escapeHtml(next.weekObj.dates)}</span>
-      </div>
-      <span class="mono accent-text">${doneCount} / ${totalSessions} sesiones (${pct}%)</span>
+    <div class="row-between">
+      <span class="hoy-eyebrow">Próximo entreno · Sem ${next.weekObj.week} · ${escapeHtml(next.weekObj.dates)}</span>
+      <span class="badge-pill ${badgeClass}">${escapeHtml(next.sessionObj.zone)}</span>
     </div>
 
-    <div class="hero-next-body">
-      <h2 class="section-heading">${escapeHtml(next.sessionObj.type)}</h2>
-      <p class="body-copy" style="margin-top: 0;">${escapeHtml(next.sessionObj.main)}</p>
-    </div>
+    <h2 class="hoy-title">${escapeHtml(next.sessionObj.type)}</h2>
 
-    <div class="hero-next-actions">
-      <span class="muted-copy">${escapeHtml(next.weekObj.spacingRule)}</span>
-      <div class="hero-next-btns">
-        <button type="button" class="btn" data-jump-week="${next.weekObj.week}">
-          Ir a semana ${next.weekObj.week}
-        </button>
-        <button type="button" class="btn btn-primary" data-open-workout="${next.sessionId}">
-          Registrar entreno
-        </button>
-      </div>
+    <p class="hoy-presc">${escapeHtml(next.sessionObj.main)}</p>
+
+    <div class="muted-copy">${escapeHtml(next.weekObj.spacingRule)}</div>
+
+    <div class="hoy-actions">
+      <button type="button" class="btn btn-primary hoy-cta-primary" data-open-workout="${next.sessionId}">
+        Registrar entreno
+      </button>
+      <button type="button" class="btn btn-ghost hoy-cta-secondary" data-jump-week="${next.weekObj.week}">
+        Ver semana ${next.weekObj.week}
+      </button>
     </div>
   `;
 }
@@ -1858,7 +1842,7 @@ function setupEvents() {
     const btn = e.target.closest('[data-chart-filter]');
     if (!btn) return;
     currentChartFilter = btn.getAttribute('data-chart-filter');
-    document.querySelectorAll('#chartFilterGroup .filter-btn').forEach((b) => {
+    document.querySelectorAll('#chartFilterGroup .chart-tab-btn').forEach((b) => {
       const isSelected = b === btn;
       b.classList.toggle('active', isSelected);
       b.setAttribute('aria-pressed', String(isSelected));
@@ -2189,6 +2173,68 @@ function setupEvents() {
     await deferredInstallPrompt.userChoice;
     deferredInstallPrompt = null;
     installBtn.classList.add('hidden');
+  });
+
+  setupAutoHideHeader();
+}
+
+function setupAutoHideHeader() {
+  const header = document.getElementById('appHeader');
+  if (!header) return;
+
+  const root = document.documentElement;
+  const mobileMq = window.matchMedia('(max-width: 639px)');
+  const reducedMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let lastY = window.scrollY || 0;
+  let ticking = false;
+  const THRESHOLD = 10;
+
+  const showHeader = () => root.classList.remove('header-hidden');
+
+  const updateOnScroll = () => {
+    ticking = false;
+    const y = Math.max(0, window.scrollY || 0);
+
+    if (
+      !mobileMq.matches ||
+      reducedMotionMq.matches ||
+      document.body.classList.contains('modal-open') ||
+      header.contains(document.activeElement) ||
+      y <= 12
+    ) {
+      showHeader();
+      lastY = y;
+      return;
+    }
+
+    const delta = y - lastY;
+    if (Math.abs(delta) < THRESHOLD) return;
+
+    if (delta > 0) {
+      root.classList.add('header-hidden');
+    } else {
+      root.classList.remove('header-hidden');
+    }
+    lastY = y;
+  };
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateOnScroll);
+        ticking = true;
+      }
+    },
+    { passive: true }
+  );
+
+  header.addEventListener('focusin', showHeader);
+  mobileMq.addEventListener?.('change', () => {
+    if (!mobileMq.matches) showHeader();
+  });
+  reducedMotionMq.addEventListener?.('change', () => {
+    if (reducedMotionMq.matches) showHeader();
   });
 }
 
