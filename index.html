@@ -418,46 +418,57 @@
     </section>
 
     <!-- 5. CALCULADORA DE PARCIALES 15K -->
-    <section class="card" style="display: flex; flex-direction: column; gap: 1.15rem;">
-      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.9rem;">
-        <div>
-          <h2 class="section-heading">Calculadora de Parciales 15K Abierta al Mar</h2>
-          <p class="section-subheading">Simula tu paso por el Km 5, Km 10 y Meta (Km 15) en ritmo uniforme o estrategia en negativo.</p>
+    <section class="card section-stack">
+      <div style="border-bottom: 1px solid var(--border-hairline); padding-bottom: var(--space-4);" class="section-stack">
+        <div class="row-between">
+          <div>
+            <h2 class="section-heading">Calculadora de Parciales 15K Abierta al Mar</h2>
+            <p class="section-subheading">Simula tu paso por el Km 5, Km 10 y Meta (Km 15) en ritmo uniforme o estrategia en negativo.</p>
+          </div>
+          <div class="filter-pills" id="pacingModeGroup" role="group" aria-label="Estrategia de ritmo">
+            <button type="button" data-pacing-mode="negative" class="filter-btn active" aria-pressed="true">En Negativo</button>
+            <button type="button" data-pacing-mode="even" class="filter-btn" aria-pressed="false">Ritmo Uniforme</button>
+          </div>
         </div>
 
-        <div class="calc-controls">
-          <div class="calc-control-box">
-            <label for="targetTimeSelect" style="font-weight: 600; color: var(--text-soft);">Tiempo 15K:</label>
-            <select id="targetTimeSelect" class="select mono" style="color: var(--cyan); font-weight: 700;">
-              <option value="01:26:00">1:26:00 (5:44/km · Conservador)</option>
-              <option value="01:25:00">1:25:00 (5:40/km)</option>
-              <option value="01:24:00">1:24:00 (5:36/km)</option>
-              <option value="01:22:30" selected>1:22:30 (5:30/km · Meta Principal)</option>
-              <option value="01:21:00">1:21:00 (5:24/km · Ambicioso)</option>
-              <option value="01:20:00">1:20:00 (5:20/km)</option>
-              <option value="01:18:45">1:18:45 (5:15/km)</option>
-            </select>
-          </div>
+        <select id="targetTimeSelect" class="sr-only" aria-hidden="true" tabindex="-1">
+          <option value="01:26:00">1:26:00 (5:44/km · Conservador)</option>
+          <option value="01:25:00">1:25:00 (5:40/km)</option>
+          <option value="01:24:00">1:24:00 (5:36/km)</option>
+          <option value="01:22:30" selected>1:22:30 (5:30/km · Meta Principal)</option>
+          <option value="01:21:00">1:21:00 (5:24/km · Ambicioso)</option>
+          <option value="01:20:00">1:20:00 (5:20/km)</option>
+          <option value="01:18:45">1:18:45 (5:15/km)</option>
+        </select>
 
-          <div class="calc-control-box">
-            <label for="pacingModeSelect" style="font-weight: 600; color: var(--text-soft);">Estrategia:</label>
-            <select id="pacingModeSelect" class="select" style="color: var(--emerald); font-weight: 700;">
-              <option value="negative" selected>En Negativo (Progresivo)</option>
-              <option value="even">Ritmo Uniforme</option>
-            </select>
-          </div>
+        <select id="pacingModeSelect" class="sr-only" aria-hidden="true" tabindex="-1">
+          <option value="negative" selected>En Negativo (Progresivo)</option>
+          <option value="even">Ritmo Uniforme</option>
+        </select>
+
+        <div class="filter-pills filter-pills--scroll" id="targetTimeChips" role="group" aria-label="Tiempo objetivo 15K">
+          <button type="button" data-target-time="01:26:00" class="filter-btn mono" aria-pressed="false">1:26:00</button>
+          <button type="button" data-target-time="01:25:00" class="filter-btn mono" aria-pressed="false">1:25:00</button>
+          <button type="button" data-target-time="01:24:00" class="filter-btn mono" aria-pressed="false">1:24:00</button>
+          <button type="button" data-target-time="01:22:30" class="filter-btn mono active" aria-pressed="true">1:22:30 · Meta</button>
+          <button type="button" data-target-time="01:21:00" class="filter-btn mono" aria-pressed="false">1:21:00</button>
+          <button type="button" data-target-time="01:20:00" class="filter-btn mono" aria-pressed="false">1:20:00</button>
+          <button type="button" data-target-time="01:18:45" class="filter-btn mono" aria-pressed="false">1:18:45</button>
         </div>
       </div>
 
       <div class="calc-summary-grid">
-        <div class="calc-summary-item">
-          <div class="kpi-label">Ritmo Medio Global</div>
-          <div id="calcAvgPace" class="mono primary-strong" style="font-size: var(--text-xl); margin-top: var(--space-1);">05:30 /km</div>
+        <div class="calc-summary-item calc-summary-item--primary">
+          <div class="row-between">
+            <span class="kpi-label accent-text">Ritmo Medio Global</span>
+            <span id="calcTotalTarget" class="badge-pill badge-cyan mono">01:22:30</span>
+          </div>
+          <div id="calcAvgPace" class="mono primary-strong" style="font-size: var(--text-2xl); margin-top: var(--space-1);">05:30 /km</div>
           <div id="calcModeLabel" class="muted-copy" style="margin-top: var(--space-1);">Estrategia: Progresiva en negativo</div>
         </div>
 
         <div class="calc-summary-item">
-          <div class="kpi-label">Primer Terciado (Km 1–5)</div>
+          <div class="kpi-label">Primer Tercio (Km 1–5)</div>
           <div id="calcFirstBlock" class="mono accent-text" style="font-size: var(--text-xl); font-weight: 800; margin-top: var(--space-1);">05:36 /km</div>
           <div id="calcFirstSplit" class="mono muted-copy" style="margin-top: var(--space-1);">Paso Km 5: 28:00</div>
         </div>
@@ -475,7 +486,7 @@
             <tr>
               <th>Punto</th>
               <th>Ritmo Tramo</th>
-              <th style="color: var(--emerald);">Tiempo Acumulado</th>
+              <th class="success-text">Tiempo Acumulado</th>
               <th>Referencia de Sensación y Pulso</th>
             </tr>
           </thead>

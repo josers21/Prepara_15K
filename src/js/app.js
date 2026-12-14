@@ -1475,6 +1475,7 @@ function updateCalculator() {
   const pace2 = avgPace;
   const pace3 = mode === 'negative' ? avgPace - 6 : avgPace;
 
+  document.getElementById('calcTotalTarget').textContent = val;
   document.getElementById('calcAvgPace').textContent = `${formatPace(avgPace)} /km`;
   document.getElementById('calcModeLabel').textContent =
     mode === 'negative' ? 'Estrategia: Progresiva en negativo' : 'Estrategia: Ritmo constante';
@@ -1520,10 +1521,10 @@ function updateCalculator() {
     .map(
       (cp) => `
       <tr>
-        <td style="font-weight:700; color:#fff;">${cp.label}</td>
-        <td style="color:var(--cyan);">${formatPace(cp.pace)} /km</td>
-        <td style="font-weight:700; color:var(--emerald);">${formatDuration(cp.cumSec)}</td>
-        <td style="font-family:var(--font-sans); font-size:0.76rem; color:var(--text-muted);">${cp.note}</td>
+        <td class="primary-strong">${cp.label}</td>
+        <td class="accent-text">${formatPace(cp.pace)} /km</td>
+        <td class="success-text" style="font-weight:700;">${formatDuration(cp.cumSec)}</td>
+        <td class="muted-copy" style="font-family:var(--font-sans);">${cp.note}</td>
       </tr>
     `
     )
@@ -1617,7 +1618,33 @@ function setupEvents() {
     renderEvolutionChart();
   });
 
-  // Calculadora
+  // Calculadora (chips + segmented control sincronizados con selects)
+  document.getElementById('targetTimeChips')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-target-time]');
+    if (!btn) return;
+    const val = btn.getAttribute('data-target-time');
+    document.getElementById('targetTimeSelect').value = val;
+    document.querySelectorAll('#targetTimeChips .filter-btn').forEach((b) => {
+      const isSelected = b === btn;
+      b.classList.toggle('active', isSelected);
+      b.setAttribute('aria-pressed', String(isSelected));
+    });
+    updateCalculator();
+  });
+
+  document.getElementById('pacingModeGroup')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-pacing-mode]');
+    if (!btn) return;
+    const mode = btn.getAttribute('data-pacing-mode');
+    document.getElementById('pacingModeSelect').value = mode;
+    document.querySelectorAll('#pacingModeGroup .filter-btn').forEach((b) => {
+      const isSelected = b === btn;
+      b.classList.toggle('active', isSelected);
+      b.setAttribute('aria-pressed', String(isSelected));
+    });
+    updateCalculator();
+  });
+
   document.getElementById('targetTimeSelect').addEventListener('change', updateCalculator);
   document.getElementById('pacingModeSelect').addEventListener('change', updateCalculator);
 
