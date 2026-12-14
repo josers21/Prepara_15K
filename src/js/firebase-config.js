@@ -10,12 +10,12 @@
 
 // Credenciales del proyecto obtenidas en Firebase Console (Configuracion -> Tus apps)
 export const firebaseConfig = {
-  apiKey: "TU_API_KEY",
-  authDomain: "TU_PROYECTO.firebaseapp.com",
-  projectId: "TU_PROYECTO",
-  storageBucket: "TU_PROYECTO.firebasestorage.app",
-  messagingSenderId: "TU_MESSAGING_SENDER_ID",
-  appId: "TU_APP_ID",
+  apiKey: "AIzaSyBFgOjmEpZb9FatjBjChjm5OZY1KmQdhic",
+  authDomain: "prepara-15k.firebaseapp.com",
+  projectId: "prepara-15k",
+  storageBucket: "prepara-15k.firebasestorage.app",
+  messagingSenderId: "880961489174",
+  appId: "1:880961489174:web:156dba6e19d3c731ae2837",
 };
 
 const FIREBASE_VERSION = "10.14.1";
