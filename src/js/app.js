@@ -802,7 +802,11 @@ function renderEvolutionChart() {
   if (points.length === 0) {
     container.innerHTML = `
       <div class="chart-empty">
-        Aún no hay entrenos con datos de ritmo o pulso. Pulsa <strong>"Registrar entreno"</strong> en cualquier sesión (subiendo un <code class="mono">.gpx</code> de Zepp o metiéndolo a mano) para ver aquí tu curva de evolución.
+        <div class="chart-empty-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <strong class="primary-strong">Sin sesiones con ritmo o pulso todavía</strong>
+        <span>Pulsa <strong>Registrar entreno</strong> en cualquier sesión (subiendo un <code class="mono">.gpx</code> de Zepp o introduciendo los datos) para visualizar aquí tu evolución.</span>
       </div>
     `;
     return;
@@ -921,8 +925,8 @@ function renderEvolutionChart() {
     <svg viewBox="0 0 ${width} ${height}" class="chart-svg" role="img" aria-label="Evolución Ritmo Medio vs Pulso Medio">
       ${gridLinesSvg}
       ${targetPaceLine}
-      ${pacePath ? `<path d="${pacePath}" fill="none" stroke="${colors.pace}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />` : ''}
-      ${hrPath ? `<path d="${hrPath}" fill="none" stroke="${colors.hr}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+      ${pacePath ? `<path d="${pacePath}" fill="none" stroke="${colors.pace}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+      ${hrPath ? `<path d="${hrPath}" fill="none" stroke="${colors.hr}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />` : ''}
       ${paceDotsSvg}
       ${hrDotsSvg}
       ${xLabelsSvg}
@@ -1606,7 +1610,9 @@ function setupEvents() {
     if (!btn) return;
     currentChartFilter = btn.getAttribute('data-chart-filter');
     document.querySelectorAll('#chartFilterGroup .filter-btn').forEach((b) => {
-      b.classList.toggle('active', b === btn);
+      const isSelected = b === btn;
+      b.classList.toggle('active', isSelected);
+      b.setAttribute('aria-pressed', String(isSelected));
     });
     renderEvolutionChart();
   });

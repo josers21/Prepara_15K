@@ -144,10 +144,10 @@
                 Pulso (lpm, eje der.)
               </span>
             </div>
-            <div class="filter-pills" id="chartFilterGroup">
-              <button type="button" data-chart-filter="all" class="filter-btn active">Todas</button>
-              <button type="button" data-chart-filter="d1" class="filter-btn">Día 1 (Umbral)</button>
-              <button type="button" data-chart-filter="d2" class="filter-btn">Día 2 (Tirada)</button>
+            <div class="filter-pills" id="chartFilterGroup" role="group" aria-label="Filtrar gráfico por tipo de sesión">
+              <button type="button" data-chart-filter="all" class="filter-btn active" aria-pressed="true">Todas</button>
+              <button type="button" data-chart-filter="d1" class="filter-btn" aria-pressed="false">Día 1 (Umbral)</button>
+              <button type="button" data-chart-filter="d2" class="filter-btn" aria-pressed="false">Día 2 (Tirada)</button>
             </div>
           </div>
         </div>
