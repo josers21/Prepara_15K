@@ -1845,13 +1845,57 @@ function setupEvents() {
     showToast('Sesión cerrada (modo local activo)');
   });
 
-  // Cierre de modales con tecla Escape
+  // Cierre con Escape y focus trap (Tab / Shift+Tab) dentro del modal activo
+  const getFocusableElements = (container) => {
+    const selector = [
+      'button:not([disabled]):not(.hidden)',
+      '[href]',
+      'input:not([disabled]):not([type="hidden"]):not(.hidden)',
+      'select:not([disabled]):not(.hidden)',
+      'textarea:not([disabled]):not(.hidden)',
+      '[tabindex]:not([tabindex="-1"])',
+    ].join(', ');
+    return Array.from(container.querySelectorAll(selector)).filter((el) => {
+      if (el.closest('.hidden')) return false;
+      const style = window.getComputedStyle(el);
+      return style.display !== 'none' && style.visibility !== 'hidden';
+    });
+  };
+
   document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
-    if (!document.getElementById('workoutModal').classList.contains('hidden')) {
-      closeWorkoutModal();
-    } else if (!document.getElementById('authModal').classList.contains('hidden')) {
-      closeAuthModal();
+    const workoutModal = document.getElementById('workoutModal');
+    const authModal = document.getElementById('authModal');
+    const activeModal = !workoutModal.classList.contains('hidden')
+      ? workoutModal
+      : !authModal.classList.contains('hidden')
+        ? authModal
+        : null;
+
+    if (!activeModal) return;
+
+    if (e.key === 'Escape') {
+      if (activeModal === workoutModal) closeWorkoutModal();
+      else closeAuthModal();
+      return;
+    }
+
+    if (e.key === 'Tab') {
+      const panel = activeModal.querySelector('.modal-panel') || activeModal;
+      const focusables = getFocusableElements(panel);
+      if (focusables.length === 0) return;
+
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+
+      if (e.shiftKey) {
+        if (document.activeElement === first || !panel.contains(document.activeElement)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (document.activeElement === last || !panel.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      }
     }
   });
 
