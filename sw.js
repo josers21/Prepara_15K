@@ -1,4 +1,4 @@
-const CACHE_NAME = 'noruego-15k-v2';
+const CACHE_NAME = 'noruego-15k-v3';
 
 const PRECACHE_ASSETS = [
   './',

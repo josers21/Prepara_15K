@@ -1,35 +1,35 @@
-# 🏃‍♂️ Prepara 15K · Método Noruego (PWA)
+# Prepara 15K · Método Noruego (PWA)
 
 ![PWA](https://img.shields.io/badge/PWA-Offline--First-06b6d4?style=flat-square)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES%20Modules-f7df1e?style=flat-square)
 ![Firebase](https://img.shields.io/badge/Firebase-v10%20Auth%20%2B%20Firestore-ffca28?style=flat-square)
 ![Zero-Build](https://img.shields.io/badge/Build-Zero--Dependencies-10b981?style=flat-square)
 
-Aplicación web progresiva (**PWA**) modular, **offline-first** y sincronizada en la nube para planificar, registrar y analizar el entrenamiento de **18 semanas (Método Noruego)** hacia la **15K Valencia Abierta al Mar** (objetivo `1:22:30` · `5:30 min/km`).
+Aplicación web progresiva (PWA) modular y *offline-first* para el seguimiento de un ciclo de entrenamiento de 18 semanas (Método Noruego) orientado a la **15K Valencia Abierta al Mar** (objetivo `1:22:30` · `5:30 min/km`).
 
-🔗 **Demo en vivo (GitHub Pages):** [`https://josers21.github.io/Prepara_15K/`](https://josers21.github.io/Prepara_15K/)
-
----
-
-## 🎯 Qué resuelve este proyecto
-
-- **Planificación estructurada en 4 bloques (18 semanas · 36 sesiones):** Día 1 (Umbral Noruego) y Día 2 (Tirada Larga) sin días fijos, respetando reglas de descanso (`48–72 h` tras calidad o tiradas `> 65 min`).
-- **5 zonas fisiológicas personalizadas (FC máx. 200 lpm):** calibradas de `Z1` (≤ 140 lpm) a `Z5` (186–200 lpm) para relojes deportivos Amazfit / Zepp.
-- **Parser nativo de archivos `.gpx` en el navegador:** importa tracks exportados desde **Zepp / Amazfit** sin subir ficheros a ningún servidor.
-- **Analítica visual en tiempo real:** KPIs globales (% completado, km acumulados, ritmo medio ponderado, pulso medio, RPE) y gráfica SVG interactiva de doble eje (**Ritmo medio vs Pulso medio**).
-- **Sincronización híbrida (Local + Nube):** persiste al instante en `localStorage` para funcionar sin cuenta ni conexión y sincroniza en tiempo real con **Cloud Firestore** al iniciar sesión.
-- **Calculadora de parciales 15K:** compara estrategia progresiva en negativo frente a ritmo uniforme por pasos de 5 km.
-- **Copia de seguridad portable:** exportación e importación completa en `.json`.
+**Demo:** [`https://josers21.github.io/Prepara_15K/`](https://josers21.github.io/Prepara_15K/)
 
 ---
 
-## 🛠️ Arquitectura y Stack Técnico
+## Características principales
 
-- **Frontend:** HTML5 semántico, CSS3 responsive *mobile-first* (variables CSS, Grid/Flexbox, sin frameworks ni bundlers) y JavaScript ES6+ modular.
-- **Geolocalización y Telemetría (`.gpx`):** `DOMParser` nativo XML + fórmula de **Haversine** por `<trkseg>` (filtrando pausas y saltos GPS) + lectura de extensiones de frecuencia cardíaca (`<gpxtpx:hr>`, `<hr>`).
-- **Visualización de datos:** Gráfica SVG generada dinámicamente con doble escala (ritmo invertido `min/km` + pulso `lpm`) y *tooltips* táctiles/hover.
-- **PWA:** `manifest.json` + Service Worker (`sw.js`) con caché versionada de recursos locales y fallback offline.
-- **Backend as a Service:** Firebase v10+ modular vía CDN ES Modules (Authentication con Google y Email/Contraseña + Cloud Firestore bajo `users/{uid}/workouts/{sessionId}`).
+- **Planificación de 18 semanas (36 sesiones):** estructurada en 4 bloques sin días fijos, con reglas de separación (`48–72 h` tras sesiones de umbral o tiradas `> 65 min`).
+- **5 zonas fisiológicas (FC máx. 200 lpm):** calibradas de `Z1` (`≤ 140 lpm`) a `Z5` (`186–200 lpm`) para relojes Amazfit / Zepp.
+- **Parser GPX en cliente:** lectura directa de archivos `.gpx` mediante `DOMParser`, cálculo de distancia por tramos `<trkseg>` con la fórmula de Haversine, tiempo en movimiento, desnivel positivo y extracción de frecuencia cardíaca (`<gpxtpx:hr>` / `<hr>`).
+- **Dashboard y analítica SVG:** resumen de progreso, volumen acumulado, ritmo medio ponderado y gráfica interactiva de doble eje (**Ritmo medio vs Pulso medio**).
+- **Persistencia híbrida (Local + Cloud):** guardado inmediato en `localStorage` para uso sin conexión y sincronización en tiempo real mediante Firebase Auth y Cloud Firestore.
+- **Calculadora de parciales 15K:** comparación de estrategia en negativo frente a ritmo uniforme por pasos cada 5 km.
+- **Copia de seguridad:** exportación e importación íntegra del progreso en formato `.json`.
+
+---
+
+## Arquitectura y tecnologías
+
+- **Frontend:** HTML5, CSS3 *mobile-first* (variables CSS, Grid/Flexbox, sin frameworks ni *bundlers*) y JavaScript ES6+ modular.
+- **Telemetría GPX:** `DOMParser` + cálculo geodésico Haversine en [src/js/gpx-parser.js](src/js/gpx-parser.js).
+- **Visualización:** gráfica SVG generada dinámicamente con doble escala y *tooltips* interactivos.
+- **PWA:** manifiesto web y Service Worker ([sw.js](sw.js)) con caché versionada de recursos locales y fallback *offline*.
+- **Backend (BaaS):** Firebase v10 modular vía CDN ES Modules (Authentication con Google o correo/contraseña y Firestore bajo `users/{uid}/workouts/{sessionId}`).
 
 ```text
 ├── index.html                  # Entrada principal de la PWA
@@ -39,20 +39,20 @@ Aplicación web progresiva (**PWA**) modular, **offline-first** y sincronizada e
 │   └── icons/                  # Iconos SVG y PNG (192, 512, maskable)
 ├── src/
 │   ├── css/
-│   │   └── styles.css          # Sistema de diseño oscuro mobile-first
+│   │   └── styles.css          # Estilos dark mode mobile-first
 │   └── js/
-│       ├── app.js              # Estado, 18 semanas, dashboard, gráfica y calculadora
-│       ├── gpx-parser.js       # Lector GPX con Haversine, ritmo en movimiento y FC
-│       └── firebase-config.js  # Auth + Firestore v10 modular (CDN)
+│       ├── app.js              # Plan de 18 semanas, estado, gráfica y calculadora
+│       ├── gpx-parser.js       # Lector GPX con Haversine, ritmo y FC
+│       └── firebase-config.js  # Auth y Cloud Firestore v10 modular (CDN)
 └── docs/
-    └── README.md               # Guía de Firebase Console y despliegue
+    └── README.md               # Guía de configuración de Firebase y despliegue
 ```
 
 ---
 
-## 🚀 Puesta en marcha y despliegue
+## Instalación y despliegue
 
-Consulta la guía detallada en [`docs/README.md`](./docs/README.md) para:
-1. Ejecutar en local (`npx serve -l 3000 .`).
-2. Configurar **Firebase Authentication + Cloud Firestore** y sus reglas de seguridad.
-3. Desplegar gratis en **GitHub Pages** o **Vercel**.
+Consulta [docs/README.md](docs/README.md) para ver:
+1. Cómo levantar el proyecto en local (`npx serve -l 3000 .`).
+2. Cómo configurar **Firebase Authentication + Cloud Firestore** y sus reglas de seguridad.
+3. Cómo desplegar en **GitHub Pages** o **Vercel**.

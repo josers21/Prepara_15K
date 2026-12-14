@@ -8,7 +8,7 @@
  *    (Consulta docs/README.md para ver el paso a paso completo).
  */
 
-// ⬇️ PEGA AQUÍ TUS CREDENCIALES DE FIREBASE CONSOLE ⬇️
+// Credenciales del proyecto obtenidas en Firebase Console (Configuracion -> Tus apps)
 export const firebaseConfig = {
   apiKey: "TU_API_KEY",
   authDomain: "TU_PROYECTO.firebaseapp.com",
