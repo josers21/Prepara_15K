@@ -853,6 +853,19 @@ body {
   min-height: 220px;
 }
 
+.volume-chart-wrap {
+  min-height: 170px;
+}
+
+.volume-bar {
+  cursor: pointer;
+  transition: opacity 150ms ease;
+}
+
+.volume-bar:hover {
+  opacity: 0.85;
+}
+
 .chart-svg {
   width: 100%;
   height: auto;

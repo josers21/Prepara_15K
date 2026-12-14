@@ -749,6 +749,7 @@ function updateDashboard() {
   document.getElementById('kpiAvgRpe').textContent = `RPE medio: ${avgRpe} / 10`;
 
   renderEvolutionChart();
+  renderWeeklyVolumeChart();
 }
 
 function getThemeColors() {
@@ -760,6 +761,9 @@ function getThemeColors() {
     grid: styles.getPropertyValue('--chart-grid').trim() || 'rgba(148,163,184,0.12)',
     axis: styles.getPropertyValue('--chart-axis').trim() || '#94a3b8',
     dotStroke: styles.getPropertyValue('--chart-dot-stroke').trim() || '#0c1425',
+    accent: styles.getPropertyValue('--accent').trim() || '#14b8a6',
+    success: styles.getPropertyValue('--success').trim() || '#34d399',
+    surface3: styles.getPropertyValue('--surface-3').trim() || '#1c2b47',
   };
 }
 
@@ -977,6 +981,132 @@ function renderEvolutionChart() {
 
     rect.addEventListener('mouseenter', showForIdx);
     rect.addEventListener('click', showForIdx);
+  });
+
+  container.addEventListener('mouseleave', () => {
+    if (tooltip) tooltip.classList.add('hidden');
+  });
+}
+
+function renderWeeklyVolumeChart() {
+  const container = document.getElementById('weeklyVolumeChartContainer');
+  const tooltip = document.getElementById('weeklyVolumeTooltip');
+  const summaryEl = document.getElementById('weeklyVolumeSummary');
+  if (!container) return;
+  if (tooltip) tooltip.classList.add('hidden');
+
+  const colors = getThemeColors();
+  const weeklyData = trainingPlan.map((w) => {
+    const w1 = workoutsMap[`w${w.week}_d1`];
+    const w2 = workoutsMap[`w${w.week}_d2`];
+    const d1Km = Number(w1?.distanceKm) > 0 ? Number(w1.distanceKm) : 0;
+    const d2Km = Number(w2?.distanceKm) > 0 ? Number(w2.distanceKm) : 0;
+    const sessionsDone = (w1 && w1.completed !== false ? 1 : 0) + (w2 && w2.completed !== false ? 1 : 0);
+    return {
+      week: w.week,
+      dates: w.dates,
+      km: Number((d1Km + d2Km).toFixed(2)),
+      sessionsDone,
+    };
+  });
+
+  const maxKm = Math.max(...weeklyData.map((d) => d.km), 0);
+  const peakWeek = maxKm > 0 ? weeklyData.find((d) => d.km === maxKm) : null;
+
+  if (summaryEl) {
+    summaryEl.textContent = peakWeek
+      ? `Pico: ${peakWeek.km.toFixed(1)} km (Sem ${peakWeek.week})`
+      : '0.0 km registrados';
+  }
+
+  if (maxKm === 0) {
+    container.innerHTML = `
+      <div class="chart-empty">
+        <div class="chart-empty-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </div>
+        <strong class="primary-strong">Sin kilómetros semanales todavía</strong>
+        <span>Conforme registres sesiones con distancia, aquí verás las barras de volumen de las 18 semanas.</span>
+      </div>
+    `;
+    return;
+  }
+
+  const width = 760;
+  const height = 180;
+  const pad = { top: 16, right: 16, bottom: 28, left: 42 };
+  const plotW = width - pad.left - pad.right;
+  const plotH = height - pad.top - pad.bottom;
+  const yCeiling = Math.max(10, Math.ceil((maxKm * 1.15) / 5) * 5);
+
+  const gridLevels = [0, 0.5, 1];
+  const gridSvg = gridLevels
+    .map((t) => {
+      const y = pad.top + (1 - t) * plotH;
+      const val = Math.round(t * yCeiling);
+      return `
+        <line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${width - pad.right}" y2="${y.toFixed(1)}" stroke="${colors.grid}" stroke-dasharray="4 4" stroke-width="1" />
+        <text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="${colors.axis}" font-size="11" font-family="JetBrains Mono, monospace">${val}</text>
+      `;
+    })
+    .join('');
+
+  const slotW = plotW / weeklyData.length;
+  const barW = Math.max(12, Math.min(26, slotW - 10));
+
+  const barsSvg = weeklyData
+    .map((d, i) => {
+      const cx = pad.left + i * slotW + slotW / 2;
+      const x = cx - barW / 2;
+      const barH = d.km > 0 ? Math.max(4, (d.km / yCeiling) * plotH) : 4;
+      const y = pad.top + plotH - barH;
+      const fill = d.km === 0
+        ? colors.surface3
+        : d.km === maxKm
+          ? colors.success
+          : colors.accent;
+
+      const labelSvg = (d.week === 1 || d.week % 3 === 0 || d.week === 18)
+        ? `<text x="${cx.toFixed(1)}" y="${height - 8}" text-anchor="middle" fill="${colors.axis}" font-size="11" font-family="JetBrains Mono, monospace">S${d.week}</text>`
+        : '';
+
+      return `
+        <rect class="volume-bar" data-widx="${i}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="4" fill="${fill}" />
+        ${labelSvg}
+      `;
+    })
+    .join('');
+
+  container.innerHTML = `
+    <svg viewBox="0 0 ${width} ${height}" class="chart-svg" role="img" aria-label="Volumen semanal en kilómetros de la semana 1 a la 18">
+      ${gridSvg}
+      ${barsSvg}
+    </svg>
+  `;
+
+  container.querySelectorAll('.volume-bar').forEach((bar) => {
+    const showForWeek = () => {
+      const idx = Number(bar.getAttribute('data-widx'));
+      const item = weeklyData[idx];
+      if (!item || !tooltip) return;
+
+      tooltip.innerHTML = `
+        <div class="tooltip-title">Semana ${item.week}</div>
+        <div class="tooltip-meta">${escapeHtml(item.dates)}</div>
+        <div class="mono accent-text">Volumen: <strong>${item.km.toFixed(2)} km</strong></div>
+        <div class="muted-copy">Sesiones: ${item.sessionsDone} / 2</div>
+      `;
+
+      const cx = pad.left + idx * slotW + slotW / 2;
+      const wrapRect = container.getBoundingClientRect();
+      const leftPx = (cx / width) * wrapRect.width;
+      tooltip.style.left = `${Math.max(88, Math.min(wrapRect.width - 88, leftPx))}px`;
+      tooltip.style.top = '12px';
+      tooltip.classList.remove('hidden');
+    };
+
+    bar.addEventListener('mouseenter', showForWeek);
+    bar.addEventListener('click', showForWeek);
   });
 
   container.addEventListener('mouseleave', () => {
@@ -2027,6 +2157,7 @@ function setupEvents() {
     const next = current === 'light' ? 'dark' : 'light';
     applyTheme(next, true);
     renderEvolutionChart();
+    renderWeeklyVolumeChart();
   });
 
   window.matchMedia?.('(prefers-color-scheme: light)').addEventListener('change', (e) => {
@@ -2040,6 +2171,7 @@ function setupEvents() {
     if (!hasSaved) {
       applyTheme(e.matches ? 'light' : 'dark', false);
       renderEvolutionChart();
+      renderWeeklyVolumeChart();
     }
   });
 

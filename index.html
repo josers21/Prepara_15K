@@ -139,11 +139,11 @@
           <div class="chart-header" style="gap: 0.75rem;">
             <div class="chart-legend">
               <span class="legend-item">
-                <span class="legend-swatch" style="background: var(--cyan);"></span>
+                <span class="legend-swatch" style="background: var(--chart-pace);"></span>
                 Ritmo (min/km, eje izq.)
               </span>
               <span class="legend-item">
-                <span class="legend-swatch" style="background: var(--rose);"></span>
+                <span class="legend-swatch" style="background: var(--chart-hr);"></span>
                 Pulso (lpm, eje der.)
               </span>
             </div>
@@ -158,6 +158,21 @@
         <div id="evolutionChartWrap" class="chart-wrap">
           <div id="chartTooltip" class="chart-tooltip hidden"></div>
           <div id="evolutionChartContainer"></div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <h2 class="section-heading">Volumen Semanal (km por semana)</h2>
+            <p class="section-subheading">Kilómetros registrados entre Día 1 y Día 2 a lo largo de las 18 semanas.</p>
+          </div>
+          <span id="weeklyVolumeSummary" class="badge-pill badge-slate mono">0.0 km registrados</span>
+        </div>
+
+        <div id="weeklyVolumeWrap" class="chart-wrap volume-chart-wrap">
+          <div id="weeklyVolumeTooltip" class="chart-tooltip hidden"></div>
+          <div id="weeklyVolumeChartContainer"></div>
         </div>
       </div>
     </section>
