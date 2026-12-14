@@ -1266,7 +1266,7 @@ function buildRpeSelector() {
   if (!container) return;
   container.innerHTML = Array.from({ length: 10 }, (_, idx) => {
     const val = idx + 1;
-    return `<button type="button" class="rpe-btn" data-rpe-val="${val}">${val}</button>`;
+    return `<button type="button" class="rpe-btn" data-rpe-val="${val}" aria-pressed="${val === 6 ? 'true' : 'false'}" aria-label="RPE ${val} de 10">${val}</button>`;
   }).join('');
 
   container.addEventListener('click', (e) => {
@@ -1280,7 +1280,9 @@ function setSelectedRpe(val) {
   const clamped = Math.max(1, Math.min(10, Number(val) || 6));
   document.getElementById('wfRpe').value = String(clamped);
   document.querySelectorAll('#rpeSelector .rpe-btn').forEach((btn) => {
-    btn.classList.toggle('active', Number(btn.getAttribute('data-rpe-val')) === clamped);
+    const active = Number(btn.getAttribute('data-rpe-val')) === clamped;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', String(active));
   });
 }
 
@@ -1413,10 +1415,15 @@ function renderAuthModalState() {
 
 function setAuthTab(mode) {
   authTabMode = mode;
-  document.getElementById('authTabLogin').classList.toggle('active', mode === 'login');
-  document.getElementById('authTabRegister').classList.toggle('active', mode === 'register');
+  const isLogin = mode === 'login';
+  const loginBtn = document.getElementById('authTabLogin');
+  const regBtn = document.getElementById('authTabRegister');
+  loginBtn.classList.toggle('active', isLogin);
+  loginBtn.setAttribute('aria-pressed', String(isLogin));
+  regBtn.classList.toggle('active', !isLogin);
+  regBtn.setAttribute('aria-pressed', String(!isLogin));
   document.getElementById('emailAuthSubmitBtn').textContent =
-    mode === 'login' ? 'Entrar' : 'Crear cuenta y sincronizar';
+    isLogin ? 'Entrar' : 'Crear cuenta y sincronizar';
   document.getElementById('authErrorMsg').classList.add('hidden');
 }
 
@@ -1577,11 +1584,12 @@ function setupEvents() {
   });
 
   // Guía colapsable
-  document.getElementById('toggleGuideBtn').addEventListener('click', () => {
+  document.getElementById('toggleGuideBtn').addEventListener('click', (e) => {
     const body = document.getElementById('recoveryGuideBody');
     const chevron = document.getElementById('guideChevron');
     const isHidden = body.classList.toggle('hidden');
     chevron.textContent = isHidden ? 'Mostrar' : 'Ocultar';
+    e.currentTarget.setAttribute('aria-expanded', String(!isHidden));
   });
 
   // Filtros de fase
@@ -1737,6 +1745,11 @@ function setupEvents() {
     const idToSave = activeSessionId;
     closeWorkoutModal();
     await saveWorkoutHybrid(idToSave, payload);
+    const savedCard = document.getElementById(`session-${idToSave}`);
+    if (savedCard) {
+      savedCard.classList.add('just-saved');
+      setTimeout(() => savedCard.classList.remove('just-saved'), 700);
+    }
   });
 
   // Eliminar entreno

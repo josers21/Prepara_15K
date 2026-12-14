@@ -37,6 +37,7 @@
   <link rel="stylesheet" href="./src/css/styles.css" />
 </head>
 <body>
+  <a href="#mainContent" class="skip-link">Saltar al contenido principal</a>
 
   <!-- Barra superior fija -->
   <header class="app-header">
@@ -317,7 +318,7 @@
 
     <!-- 3. GUÍA DETALLADA DE SEPARACIÓN, BICI Y GYM -->
     <section class="guide-card">
-      <button type="button" id="toggleGuideBtn" class="guide-toggle-btn">
+      <button type="button" id="toggleGuideBtn" class="guide-toggle-btn" aria-expanded="true" aria-controls="recoveryGuideBody">
         <div class="brand-wrap">
           <span class="badge-pill badge-amber guide-icon-box" aria-hidden="true">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
@@ -623,9 +624,9 @@
 
           <div class="muted-copy" style="text-align: center;">o con correo electrónico</div>
 
-          <div class="auth-tabs">
-            <button type="button" id="authTabLogin" class="filter-btn active">Iniciar sesión</button>
-            <button type="button" id="authTabRegister" class="filter-btn">Crear cuenta</button>
+          <div class="auth-tabs" role="tablist" aria-label="Modo de autenticación">
+            <button type="button" id="authTabLogin" class="filter-btn active" aria-pressed="true">Iniciar sesión</button>
+            <button type="button" id="authTabRegister" class="filter-btn" aria-pressed="false">Crear cuenta</button>
           </div>
 
           <form id="emailAuthForm" class="section-stack" style="gap: var(--space-3);">
@@ -665,7 +666,7 @@
   </div>
 
   <!-- Toast -->
-  <div id="toast" class="toast">Progreso guardado</div>
+  <div id="toast" class="toast" role="status" aria-live="polite">Progreso guardado</div>
 
   <script type="module" src="./src/js/app.js"></script>
 </body>
