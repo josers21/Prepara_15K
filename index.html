@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Plan 15K Valencia Abierta al Mar · Método Noruego (25 Abr 2027)</title>
   <meta name="description" content="PWA modular para el seguimiento del plan de entrenamiento Noruego 18 semanas hacia la 15K Valencia Abierta al Mar (25 Abr 2027)." />
-  <meta name="theme-color" content="#0a0a0c" />
+  <meta name="theme-color" content="#03050a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="15K Noruego" />
@@ -19,7 +19,7 @@
           : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
         document.documentElement.setAttribute('data-theme', theme);
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', theme === 'light' ? '#ffffff' : '#0a0a0c');
+        if (meta) meta.setAttribute('content', theme === 'light' ? '#fffcf5' : '#03050a');
       } catch (e) {}
     })();
   </script>
@@ -32,17 +32,73 @@
   <!-- Tipografías (con fallback nativo offline) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./src/css/styles.css" />
+  <link rel="stylesheet" href="./src/css/styles.css?v=9" />
 </head>
 <body>
+  <!-- Filtros SVG globales para la corona eléctrica anime (modo oscuro Killua) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="kanmuru-glow" x="-35%" y="-35%" width="170%" height="170%">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="6.5" result="blurOuter"/>
+        <feFlood flood-color="#2563eb" flood-opacity="0.95" result="blueFlood"/>
+        <feComposite in="blueFlood" in2="blurOuter" operator="in" result="blueAura"/>
+
+        <feGaussianBlur in="SourceAlpha" stdDeviation="2.4" result="blurInner"/>
+        <feFlood flood-color="#60d5ff" flood-opacity="1" result="cyanFlood"/>
+        <feComposite in="cyanFlood" in2="blurInner" operator="in" result="cyanAura"/>
+
+        <feMerge>
+          <feMergeNode in="blueAura"/>
+          <feMergeNode in="cyanAura"/>
+          <feMergeNode in="SourceGraphic"/>
+        </feMerge>
+      </filter>
+
+      <filter id="spark-glow" x="-20%" y="-80%" width="140%" height="260%">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="3.2" result="blurOuter"/>
+        <feFlood flood-color="#2563eb" flood-opacity="0.95" result="blueFlood"/>
+        <feComposite in="blueFlood" in2="blurOuter" operator="in" result="blueAura"/>
+
+        <feGaussianBlur in="SourceAlpha" stdDeviation="1.3" result="blurInner"/>
+        <feFlood flood-color="#60d5ff" flood-opacity="1" result="cyanFlood"/>
+        <feComposite in="cyanFlood" in2="blurInner" operator="in" result="cyanAura"/>
+
+        <feMerge>
+          <feMergeNode in="blueAura"/>
+          <feMergeNode in="cyanAura"/>
+          <feMergeNode in="SourceGraphic"/>
+        </feMerge>
+      </filter>
+    </defs>
+  </svg>
+
   <a href="#mainContent" class="skip-link">Saltar al contenido principal</a>
 
   <!-- Barra superior fija (en móvil se oculta al bajar y reaparece al subir) -->
   <header id="appHeader" class="app-header">
+    <div class="theme-ribbon" aria-hidden="true"></div>
     <div class="header-inner">
+      <div class="header-eye-flare" aria-hidden="true"></div>
       <div class="brand-wrap">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg class="emblem-luffy" width="38" height="28" viewBox="0 0 64 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M14 25C14 13 22 6 32 6C42 6 50 13 50 25" fill="#F5B800" stroke="#14110F" stroke-width="3.5"/>
+            <path d="M15 21H49V26H15V21Z" fill="#D91E18" stroke="#14110F" stroke-width="2.5"/>
+            <ellipse cx="32" cy="27" rx="28" ry="7" fill="#F5B800" stroke="#14110F" stroke-width="3.5"/>
+          </svg>
+          <svg class="emblem-killua" width="40" height="36" viewBox="0 0 64 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M9 28C17 19 30 16 42 20L36 33C25 35 16 33 9 28Z" fill="#0F172A" stroke="#E2E8F0" stroke-width="2.5"/>
+            <circle cx="26" cy="26" r="4.8" fill="#60D5FF" stroke="#FFFFFF" stroke-width="1.8"/>
+            <g filter="url(#spark-glow)">
+              <polygon points="4,26 24,24.8 34,26 60,25.6 33,27.2 23,27" fill="#FFFFFF"/>
+              <polygon points="49,5 37,22 45,23 32,49 41,28 53,24 44,19" fill="#FFFFFF"/>
+              <polygon points="36,21 26,15 34,23" fill="#FFFFFF"/>
+              <polygon points="47,30 56,36 45,32" fill="#FFFFFF"/>
+            </g>
+          </svg>
+        </div>
         <div>
           <h1 class="brand-title">15K Valencia · Método Noruego</h1>
           <p class="brand-subtitle">21 Dic 2026 – 25 Abr 2027 · Obj. 1:22:30</p>
@@ -97,6 +153,26 @@
 
     <!-- PROTAGONISTA HOY: PRÓXIMA SESIÓN PENDIENTE -->
     <section id="nextSessionCard" class="hoy-session" aria-label="Entrenamiento de hoy"></section>
+
+    <div class="anime-divider" aria-hidden="true">
+      <span class="anime-divider-title">BITÁCORA · TELEMETRÍA</span>
+      <svg class="luffy-wave-svg" viewBox="0 0 460 26" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M0 17 Q32 6 64 14 Q92 20 120 12 Q152 3 184 14 Q214 21 248 11 Q282 2 314 14 Q346 21 380 12 Q414 4 442 14 L460 15 L460 25 L0 25 Z" fill="#1B5FA8" stroke="#14110F" stroke-width="2"/>
+        <path d="M0 17 Q32 6 64 14 Q92 20 120 12 Q152 3 184 14 Q214 21 248 11 Q282 2 314 14 Q346 21 380 12 Q414 4 442 14 C428 11 416 14 405 17 C392 12 378 16 364 19 C348 15 332 16 318 18 C300 11 284 11 268 16 C250 10 232 15 214 19 C194 14 176 13 158 17 C138 10 120 14 102 18 C82 14 64 13 46 16 C28 11 14 14 0 17 Z" fill="#FFFFFF" stroke="#14110F" stroke-width="1.6" stroke-linejoin="round"/>
+        <circle cx="58" cy="5" r="2.2" fill="#FFFFFF" stroke="#14110F" stroke-width="1.2"/>
+        <circle cx="152" cy="4" r="2.5" fill="#FFFFFF" stroke="#14110F" stroke-width="1.2"/>
+        <circle cx="282" cy="3.5" r="2.2" fill="#FFFFFF" stroke="#14110F" stroke-width="1.2"/>
+        <circle cx="412" cy="4" r="2.4" fill="#FFFFFF" stroke="#14110F" stroke-width="1.2"/>
+      </svg>
+      <svg class="killua-crack-svg" viewBox="0 0 460 24" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <g filter="url(#spark-glow)">
+          <polygon points="0,12 88,11 102,4 115,18 133,10.5 234,11.5 248,3 260,19 278,10 374,11.5 390,6 402,15 460,12 400,12.5 388,9 371,13 276,12.5 258,22 246,6.5 232,13 131,12.5 113,20.5 100,7.5 85,13" fill="#FFFFFF"/>
+          <polygon points="103,6 124,0 107,8" fill="#FFFFFF"/>
+          <polygon points="256,18 282,23.5 261,16" fill="#FFFFFF"/>
+          <polygon points="390,7 412,1 394,9" fill="#FFFFFF"/>
+        </g>
+      </svg>
+    </div>
 
     <!-- DASHBOARD HOY: PROGRESO + MÉTRICAS TABULARES + GRÁFICOS SIN MARCO -->
     <section class="dashboard-section" aria-label="Resumen de entrenamiento">
@@ -180,6 +256,25 @@
       </div>
     </section>
 
+    <div class="anime-divider" aria-hidden="true">
+      <span class="anime-divider-title">RUTA Y REFERENCIAS</span>
+      <svg class="luffy-wave-svg" viewBox="0 0 460 26" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M0 17 Q32 6 64 14 Q92 20 120 12 Q152 3 184 14 Q214 21 248 11 Q282 2 314 14 Q346 21 380 12 Q414 4 442 14 L460 15 L460 25 L0 25 Z" fill="#1B5FA8" stroke="#14110F" stroke-width="2"/>
+        <path d="M0 17 Q32 6 64 14 Q92 20 120 12 Q152 3 184 14 Q214 21 248 11 Q282 2 314 14 Q346 21 380 12 Q414 4 442 14 C428 11 416 14 405 17 C392 12 378 16 364 19 C348 15 332 16 318 18 C300 11 284 11 268 16 C250 10 232 15 214 19 C194 14 176 13 158 17 C138 10 120 14 102 18 C82 14 64 13 46 16 C28 11 14 14 0 17 Z" fill="#FFFFFF" stroke="#14110F" stroke-width="1.6" stroke-linejoin="round"/>
+        <circle cx="58" cy="5" r="2.2" fill="#FFFFFF" stroke="#14110F" stroke-width="1.2"/>
+        <circle cx="152" cy="4" r="2.5" fill="#FFFFFF" stroke="#14110F" stroke-width="1.2"/>
+        <circle cx="282" cy="3.5" r="2.2" fill="#FFFFFF" stroke="#14110F" stroke-width="1.2"/>
+        <circle cx="412" cy="4" r="2.4" fill="#FFFFFF" stroke="#14110F" stroke-width="1.2"/>
+      </svg>
+      <svg class="killua-crack-svg" viewBox="0 0 460 24" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <g filter="url(#spark-glow)">
+          <polygon points="0,12 114,11 128,4 142,18 160,10.5 288,11.5 304,3 316,19 334,10 460,12 332,12.5 314,21.5 302,6.5 286,13 158,12.5 140,20.5 126,7.5 112,13" fill="#FFFFFF"/>
+          <polygon points="129,6 150,0.5 133,8" fill="#FFFFFF"/>
+          <polygon points="314,18 340,23.5 319,16" fill="#FFFFFF"/>
+        </g>
+      </svg>
+    </div>
+
     <!-- 0. SEMANA PREVIA DE DESCARGA (14 - 20 DIC 2026) -->
     <section class="preweek-banner">
       <div class="meta-row" style="margin-bottom: var(--space-2);">
@@ -260,6 +355,25 @@
         </div>
       </div>
     </section>
+
+    <div class="anime-divider" aria-hidden="true">
+      <span class="anime-divider-title">ZONAS DE RELOJ</span>
+      <svg class="luffy-wave-svg" viewBox="0 0 460 26" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M0 17 Q32 6 64 14 Q92 20 120 12 Q152 3 184 14 Q214 21 248 11 Q282 2 314 14 Q346 21 380 12 Q414 4 442 14 L460 15 L460 25 L0 25 Z" fill="#1B5FA8" stroke="#14110F" stroke-width="2"/>
+        <path d="M0 17 Q32 6 64 14 Q92 20 120 12 Q152 3 184 14 Q214 21 248 11 Q282 2 314 14 Q346 21 380 12 Q414 4 442 14 C428 11 416 14 405 17 C392 12 378 16 364 19 C348 15 332 16 318 18 C300 11 284 11 268 16 C250 10 232 15 214 19 C194 14 176 13 158 17 C138 10 120 14 102 18 C82 14 64 13 46 16 C28 11 14 14 0 17 Z" fill="#FFFFFF" stroke="#14110F" stroke-width="1.6" stroke-linejoin="round"/>
+        <circle cx="58" cy="5" r="2.2" fill="#FFFFFF" stroke="#14110F" stroke-width="1.2"/>
+        <circle cx="152" cy="4" r="2.5" fill="#FFFFFF" stroke="#14110F" stroke-width="1.2"/>
+        <circle cx="282" cy="3.5" r="2.2" fill="#FFFFFF" stroke="#14110F" stroke-width="1.2"/>
+        <circle cx="412" cy="4" r="2.4" fill="#FFFFFF" stroke="#14110F" stroke-width="1.2"/>
+      </svg>
+      <svg class="killua-crack-svg" viewBox="0 0 460 24" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <g filter="url(#spark-glow)">
+          <polygon points="0,12 88,11 102,4 115,18 133,10.5 234,11.5 248,3 260,19 278,10 374,11.5 390,6 402,15 460,12 400,12.5 388,9 371,13 276,12.5 258,22 246,6.5 232,13 131,12.5 113,20.5 100,7.5 85,13" fill="#FFFFFF"/>
+          <polygon points="103,6 124,0 107,8" fill="#FFFFFF"/>
+          <polygon points="256,18 282,23.5 261,16" fill="#FFFFFF"/>
+        </g>
+      </svg>
+    </div>
 
     <!-- 2. ZONAS CALIBRADAS -->
     <section class="section-stack">
@@ -395,6 +509,25 @@
       </div>
     </section>
 
+    <div class="anime-divider" aria-hidden="true">
+      <span class="anime-divider-title">PLAN 18 SEMANAS</span>
+      <svg class="luffy-wave-svg" viewBox="0 0 460 26" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M0 17 Q32 6 64 14 Q92 20 120 12 Q152 3 184 14 Q214 21 248 11 Q282 2 314 14 Q346 21 380 12 Q414 4 442 14 L460 15 L460 25 L0 25 Z" fill="#1B5FA8" stroke="#14110F" stroke-width="2"/>
+        <path d="M0 17 Q32 6 64 14 Q92 20 120 12 Q152 3 184 14 Q214 21 248 11 Q282 2 314 14 Q346 21 380 12 Q414 4 442 14 C428 11 416 14 405 17 C392 12 378 16 364 19 C348 15 332 16 318 18 C300 11 284 11 268 16 C250 10 232 15 214 19 C194 14 176 13 158 17 C138 10 120 14 102 18 C82 14 64 13 46 16 C28 11 14 14 0 17 Z" fill="#FFFFFF" stroke="#14110F" stroke-width="1.6" stroke-linejoin="round"/>
+        <circle cx="58" cy="5" r="2.2" fill="#FFFFFF" stroke="#14110F" stroke-width="1.2"/>
+        <circle cx="152" cy="4" r="2.5" fill="#FFFFFF" stroke="#14110F" stroke-width="1.2"/>
+        <circle cx="282" cy="3.5" r="2.2" fill="#FFFFFF" stroke="#14110F" stroke-width="1.2"/>
+        <circle cx="412" cy="4" r="2.4" fill="#FFFFFF" stroke="#14110F" stroke-width="1.2"/>
+      </svg>
+      <svg class="killua-crack-svg" viewBox="0 0 460 24" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <g filter="url(#spark-glow)">
+          <polygon points="0,12 114,11 128,4 142,18 160,10.5 288,11.5 304,3 316,19 334,10 460,12 332,12.5 314,21.5 302,6.5 286,13 158,12.5 140,20.5 126,7.5 112,13" fill="#FFFFFF"/>
+          <polygon points="129,6 150,0.5 133,8" fill="#FFFFFF"/>
+          <polygon points="314,18 340,23.5 319,16" fill="#FFFFFF"/>
+        </g>
+      </svg>
+    </div>
+
     <!-- 4. PLAN SEMANA A SEMANA (18 SEMANAS) -->
     <section style="display: flex; flex-direction: column; gap: 1rem;">
       <div class="plan-controls">
@@ -437,6 +570,25 @@
 
       <div id="weeksContainer" class="weeks-list"></div>
     </section>
+
+    <div class="anime-divider" aria-hidden="true">
+      <span class="anime-divider-title">CALCULADORA 15K</span>
+      <svg class="luffy-wave-svg" viewBox="0 0 460 26" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M0 17 Q32 6 64 14 Q92 20 120 12 Q152 3 184 14 Q214 21 248 11 Q282 2 314 14 Q346 21 380 12 Q414 4 442 14 L460 15 L460 25 L0 25 Z" fill="#1B5FA8" stroke="#14110F" stroke-width="2"/>
+        <path d="M0 17 Q32 6 64 14 Q92 20 120 12 Q152 3 184 14 Q214 21 248 11 Q282 2 314 14 Q346 21 380 12 Q414 4 442 14 C428 11 416 14 405 17 C392 12 378 16 364 19 C348 15 332 16 318 18 C300 11 284 11 268 16 C250 10 232 15 214 19 C194 14 176 13 158 17 C138 10 120 14 102 18 C82 14 64 13 46 16 C28 11 14 14 0 17 Z" fill="#FFFFFF" stroke="#14110F" stroke-width="1.6" stroke-linejoin="round"/>
+        <circle cx="58" cy="5" r="2.2" fill="#FFFFFF" stroke="#14110F" stroke-width="1.2"/>
+        <circle cx="152" cy="4" r="2.5" fill="#FFFFFF" stroke="#14110F" stroke-width="1.2"/>
+        <circle cx="282" cy="3.5" r="2.2" fill="#FFFFFF" stroke="#14110F" stroke-width="1.2"/>
+        <circle cx="412" cy="4" r="2.4" fill="#FFFFFF" stroke="#14110F" stroke-width="1.2"/>
+      </svg>
+      <svg class="killua-crack-svg" viewBox="0 0 460 24" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <g filter="url(#spark-glow)">
+          <polygon points="0,12 88,11 102,4 115,18 133,10.5 234,11.5 248,3 260,19 278,10 374,11.5 390,6 402,15 460,12 400,12.5 388,9 371,13 276,12.5 258,22 246,6.5 232,13 131,12.5 113,20.5 100,7.5 85,13" fill="#FFFFFF"/>
+          <polygon points="103,6 124,0 107,8" fill="#FFFFFF"/>
+          <polygon points="390,7 412,1 394,9" fill="#FFFFFF"/>
+        </g>
+      </svg>
+    </div>
 
     <!-- 5. CALCULADORA DE PARCIALES 15K -->
     <section class="card section-stack">
@@ -711,6 +863,6 @@
   <!-- Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite">Progreso guardado</div>
 
-  <script type="module" src="./src/js/app.js"></script>
+  <script type="module" src="./src/js/app.js?v=9"></script>
 </body>
 </html>

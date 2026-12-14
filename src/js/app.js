@@ -783,7 +783,7 @@ function applyTheme(theme, persist = false) {
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
-    metaTheme.setAttribute('content', resolved === 'light' ? '#ffffff' : '#0a0a0c');
+    metaTheme.setAttribute('content', resolved === 'light' ? '#fffcf5' : '#03050a');
   }
 
   if (persist) {
@@ -916,14 +916,14 @@ function renderEvolutionChart() {
   const paceDotsSvg = paceCoords
     .map(
       (c) =>
-        `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.5" fill="${colors.pace}" stroke="${colors.dotStroke}" stroke-width="1.5" />`
+        `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="5" fill="${colors.pace}" stroke="${colors.dotStroke}" stroke-width="2" />`
     )
     .join('');
 
   const hrDotsSvg = hrCoords
     .map(
       (c) =>
-        `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.5" fill="${colors.hr}" stroke="${colors.dotStroke}" stroke-width="1.5" />`
+        `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="5" fill="${colors.hr}" stroke="${colors.dotStroke}" stroke-width="2" />`
     )
     .join('');
 
@@ -938,8 +938,8 @@ function renderEvolutionChart() {
     <svg viewBox="0 0 ${width} ${height}" class="chart-svg" role="img" aria-label="Evolución Ritmo Medio vs Pulso Medio">
       ${gridLinesSvg}
       ${targetPaceLine}
-      ${pacePath ? `<path d="${pacePath}" fill="none" stroke="${colors.pace}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />` : ''}
-      ${hrPath ? `<path d="${hrPath}" fill="none" stroke="${colors.hr}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+      ${pacePath ? `<path d="${pacePath}" fill="none" stroke="${colors.pace}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+      ${hrPath ? `<path d="${hrPath}" fill="none" stroke="${colors.hr}" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" />` : ''}
       ${paceDotsSvg}
       ${hrDotsSvg}
       ${xLabelsSvg}
@@ -1416,6 +1416,51 @@ function findNextPendingSession() {
   return null;
 }
 
+function getHeroAnimeDecorHtml() {
+  return `
+    <svg class="hero-waves-luffy" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M12 220 C56 176 98 158 148 164 C194 170 218 134 236 102 C256 66 296 42 332 52 C304 68 294 94 316 112 C336 128 352 118 360 108 L360 220 Z" fill="#1B5FA8" stroke="#14110F" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M98 220 C138 186 186 182 228 164 C264 148 288 118 326 118 C342 118 352 126 360 134 L360 220 Z" fill="#38BDF8" stroke="#14110F" stroke-width="2.5"/>
+      <path d="M148 164 C172 152 198 148 220 120 C244 88 268 42 318 38 C340 36 352 46 346 58 C332 48 310 50 296 66 C282 82 288 102 308 106 C322 108 334 98 344 102 C336 118 316 124 294 114 C272 104 260 124 238 144 C216 164 184 174 148 164 Z" fill="#FFFFFF" stroke="#14110F" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M56 196 C104 182 146 188 186 172" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+      <path d="M174 206 C228 192 276 172 328 170" stroke="#14110F" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="232" cy="52" r="5" fill="#FFFFFF" stroke="#14110F" stroke-width="2"/>
+      <circle cx="256" cy="34" r="3.5" fill="#FFFFFF" stroke="#14110F" stroke-width="1.8"/>
+      <circle cx="192" cy="112" r="4" fill="#FFFFFF" stroke="#14110F" stroke-width="2"/>
+      <circle cx="154" cy="138" r="3.2" fill="#FFFFFF" stroke="#14110F" stroke-width="1.8"/>
+    </svg>
+    <svg class="hero-waves-luffy-left" viewBox="0 0 160 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M0 100 L0 48 C18 40 36 46 50 60 C68 78 96 72 118 82 C136 90 148 94 160 100 Z" fill="#1B5FA8" stroke="#14110F" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M0 50 C14 34 38 36 52 54 C64 68 82 68 96 76 C76 74 58 68 44 58 C30 48 14 52 0 60 Z" fill="#FFFFFF" stroke="#14110F" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="48" cy="34" r="3.5" fill="#FFFFFF" stroke="#14110F" stroke-width="1.8"/>
+      <circle cx="72" cy="54" r="2.8" fill="#FFFFFF" stroke="#14110F" stroke-width="1.6"/>
+    </svg>
+    <svg class="hero-art-killua" viewBox="0 0 340 270" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <g filter="url(#kanmuru-glow)">
+        <polygon points="274,-8 250,42 269,50 222,126 244,134 178,220 202,226 146,278 190,221 168,213 229,129 208,121 253,48 234,40 264,-8" fill="#FFFFFF"/>
+        <polygon points="322,14 294,76 318,90 278,168 302,182 254,274 291,179 267,165 304,88 282,74 314,14" fill="#FFFFFF"/>
+        <polygon points="229,126 176,112 192,135 144,122 184,140 169,118 221,132" fill="#FFFFFF"/>
+        <polygon points="252,48 202,64 214,76 168,94 208,73 196,62 246,52" fill="#FFFFFF"/>
+        <polygon points="278,166 322,142 308,162 338,148 303,167 316,149 275,172" fill="#FFFFFF"/>
+        <polygon points="196,218 140,202 156,220 118,214 150,224 136,208 189,224" fill="#FFFFFF"/>
+        <polygon points="184,36 198,28 190,41" fill="#FFFFFF"/>
+        <polygon points="150,164 166,154 157,169" fill="#FFFFFF"/>
+        <polygon points="222,248 235,236 228,253" fill="#FFFFFF"/>
+        <polygon points="310,38 325,29 316,44" fill="#FFFFFF"/>
+        <polygon points="124,72 136,68 128,77" fill="#FFFFFF"/>
+      </g>
+    </svg>
+    <svg class="hero-art-killua-left" viewBox="0 0 140 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <g filter="url(#kanmuru-glow)">
+        <polygon points="2,112 36,68 20,58 64,18 92,4 69,24 31,61 46,71 10,112" fill="#FFFFFF"/>
+        <polygon points="37,68 68,78 52,65" fill="#FFFFFF"/>
+        <polygon points="62,22 44,12 58,26" fill="#FFFFFF"/>
+        <polygon points="86,44 98,38 90,49" fill="#FFFFFF"/>
+      </g>
+    </svg>
+  `;
+}
+
 function renderNextSessionCard() {
   const container = document.getElementById('nextSessionCard');
   if (!container) return;
@@ -1424,10 +1469,19 @@ function renderNextSessionCard() {
   const doneCount = Object.values(workoutsMap).filter((w) => w && w.completed !== false).length;
   const pct = Math.round((doneCount / totalSessions) * 100);
   const next = findNextPendingSession();
+  const decorHtml = getHeroAnimeDecorHtml();
+  const sfxHtml = `
+    <span class="hero-sfx hero-sfx--luffy" aria-hidden="true">GEAR 2 · DON!!</span>
+    <span class="hero-sfx hero-sfx--killua" aria-hidden="true">KANMURU · BZZT!!</span>
+  `;
 
   if (!next) {
     container.innerHTML = `
-      <div class="hoy-eyebrow">PLAN COMPLETADO · ${doneCount}/${totalSessions} (${pct}%)</div>
+      ${decorHtml}
+      <div class="row-between hoy-top-row">
+        <div class="hoy-eyebrow">PLAN COMPLETADO · ${doneCount}/${totalSessions} (${pct}%)</div>
+        ${sfxHtml}
+      </div>
       <h2 class="hoy-title">Ciclo terminado</h2>
       <p class="hoy-presc">Todas las sesiones hasta la 15K Valencia del 25 de abril de 2027 están registradas.</p>
       <div class="hoy-actions">
@@ -1439,16 +1493,20 @@ function renderNextSessionCard() {
 
   const badgeClass = getZoneBadgeClass(next.sessionObj.zoneColor);
   container.innerHTML = `
-    <div class="row-between">
+    ${decorHtml}
+    <div class="row-between hoy-top-row">
       <span class="hoy-eyebrow">Próximo entreno · Sem ${next.weekObj.week} · ${escapeHtml(next.weekObj.dates)}</span>
-      <span class="badge-pill ${badgeClass}">${escapeHtml(next.sessionObj.zone)}</span>
+      <div class="hoy-top-badges">
+        <span class="badge-pill ${badgeClass}">${escapeHtml(next.sessionObj.zone)}</span>
+        ${sfxHtml}
+      </div>
     </div>
 
     <h2 class="hoy-title">${escapeHtml(next.sessionObj.type)}</h2>
 
     <p class="hoy-presc">${escapeHtml(next.sessionObj.main)}</p>
 
-    <div class="muted-copy">${escapeHtml(next.weekObj.spacingRule)}</div>
+    <div class="muted-copy hoy-spacing">${escapeHtml(next.weekObj.spacingRule)}</div>
 
     <div class="hoy-actions">
       <button type="button" class="btn btn-primary hoy-cta-primary" data-open-workout="${next.sessionId}">

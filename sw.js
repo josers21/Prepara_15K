@@ -1,11 +1,11 @@
-const CACHE_NAME = 'noruego-15k-v7';
+const CACHE_NAME = 'noruego-15k-v9';
 
 const PRECACHE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './src/css/styles.css',
-  './src/js/app.js',
+  './src/css/styles.css?v=9',
+  './src/js/app.js?v=9',
   './src/js/firebase-config.js',
   './src/js/gpx-parser.js',
   './public/icons/icon.svg',
@@ -58,7 +58,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Navegación HTML: cache-first con fallback a ./index.html offline
+  // Navegación HTML: network-first con fallback a ./index.html offline
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
@@ -74,20 +74,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Assets estáticos del mismo origen: cache-first + revalidación en segundo plano
+  // Assets estáticos del mismo origen: network-first con fallback a caché para offline
   event.respondWith(
-    caches.match(request).then((cached) => {
-      const networkFetch = fetch(request)
-        .then((networkRes) => {
-          if (networkRes && networkRes.ok) {
-            const copy = networkRes.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return networkRes;
-        })
-        .catch(() => cached);
-
-      return cached || networkFetch;
-    })
+    fetch(request)
+      .then((networkRes) => {
+        if (networkRes && networkRes.ok) {
+          const copy = networkRes.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+        }
+        return networkRes;
+      })
+      .catch(() => caches.match(request))
   );
 });

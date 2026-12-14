@@ -11,3 +11,6 @@ node_modules/
 
 # Archivo HTML monolítico original de referencia (la PWA usa index.html)
 plan_15k_valencia_abierta_al_mar_m_todo_noruego.html
+
+# Prototipos locales de estilos (no desplegar)
+themes/
