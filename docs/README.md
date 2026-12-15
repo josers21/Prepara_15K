@@ -9,12 +9,12 @@ Aplicación web progresiva (PWA) modular y offline-first para seguir el plan de 
 ```text
 ├── index.html                  # Punto de entrada PWA
 ├── manifest.json               # Manifiesto PWA (instalable en Android/iOS/Desktop)
-├── sw.js                       # Service Worker (caché offline de assets locales)
+├── sw.js                       # Service Worker (network-first con respaldo offline)
 ├── public/
 │   └── icons/                  # Iconos SVG y PNG (192x192, 512x512, maskable)
 ├── src/
 │   ├── css/
-│   │   └── styles.css          # Estilos dark mode mobile-first (sin dependencias externas)
+│   │   └── styles.css          # Estilos dual claro/oscuro mobile-first (sin dependencias externas)
 │   └── js/
 │       ├── app.js              # Plan 18 semanas, dashboard, gráfica SVG, calculadora y sync híbrida
 │       ├── firebase-config.js  # Firebase v10+ modular vía CDN (Auth + Cloud Firestore)
