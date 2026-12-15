@@ -1,52 +1,49 @@
-# Plan 15K Valencia Abierta al Mar · Método Noruego (PWA)
+# Documentación técnica · Prepara 15K (PWA)
 
-Aplicación web progresiva (PWA) modular y offline-first para seguir el plan de **18 semanas (21 Dic 2026 – 25 Abr 2027)** hacia la **15K Valencia Abierta al Mar** (objetivo **1:22:30 · 5:30 min/km**).
+Documentación de arquitectura, persistencia, telemetría GPX y despliegue en producción de la PWA para el plan de **18 semanas (21 Dic 2026 – 25 Abr 2027)** hacia la **15K Valencia Abierta al Mar** (objetivo **1:22:30 · 5:30 min/km**).
+
+URL en producción: [`https://josers21.github.io/Prepara_15K/`](https://josers21.github.io/Prepara_15K/)
 
 ---
 
-## 1. Estructura del proyecto
+## 1. Arquitectura técnica y estructura
+
+La aplicación está construida con estándares web nativos (**zero-build**, sin transpilación ni dependencias NPM en runtime) usando ES Modules, CSS Custom Properties y SVG inline:
 
 ```text
-├── index.html                  # Punto de entrada PWA
-├── manifest.json               # Manifiesto PWA (instalable en Android/iOS/Desktop)
-├── sw.js                       # Service Worker (network-first con respaldo offline)
+├── index.html                  # Entrada PWA, script anti-parpadeo de tema y modales
+├── manifest.json               # Manifiesto instalable (iconos, scope, theme_color)
+├── sw.js                       # Service Worker network-first con respaldo offline
 ├── public/
 │   └── icons/                  # Iconos SVG y PNG (192x192, 512x512, maskable)
 ├── src/
 │   ├── css/
-│   │   └── styles.css          # Estilos dual claro/oscuro mobile-first (sin dependencias externas)
+│   │   └── styles.css          # Sistema visual dual claro/oscuro mobile-first
 │   └── js/
-│       ├── app.js              # Plan 18 semanas, dashboard, gráfica SVG, calculadora y sync híbrida
-│       ├── firebase-config.js  # Firebase v10+ modular vía CDN (Auth + Cloud Firestore)
-│       └── gpx-parser.js       # Parser cliente .gpx (Zepp/Amazfit) con Haversine y FC
+│       ├── app.js              # Plan 18 semanas, dashboard, SVG, calculadora y sync híbrida
+│       ├── firebase-config.js  # Firebase v10 modular vía CDN (Auth + Cloud Firestore)
+│       └── gpx-parser.js       # Lector cliente .gpx (Zepp/Amazfit) con Haversine y FC
 └── docs/
-    └── README.md               # Esta guía
+    └── README.md               # Documentación técnica del proyecto
 ```
+
+- **Tema dual claro/oscuro sin parpadeo:** un script inline en `<head>` lee `localStorage` (`prepara15k_theme`) antes del primer pintado, asigna `data-theme` (`light` con estética Luffy/olas SVG en claro y `dark` con estética Killua/rayos SVG en oscuro) y sincroniza `<meta name="theme-color">`.
+- **Visualización SVG nativa:** tanto la curva dual **Ritmo vs. Pulso** como el gráfico de **Volumen semanal** se generan directamente en DOM/SVG sin librerías externas y se redibujan con las variables del tema activo.
 
 ---
 
-## 2. Configurar Firebase (Auth + Cloud Firestore)
+## 2. Persistencia híbrida y seguridad en Firebase (`prepara-15k`)
 
-La app funciona **100% sin cuenta y sin internet** guardando todo en `localStorage`. Para activar la sincronización en la nube entre tu móvil y ordenador:
+La aplicación opera en modo **offline-first**: cada registro se guarda de inmediato en `localStorage` y, si hay sesión iniciada y red, se sincroniza de forma bidireccional con **Cloud Firestore** (resolución por `updatedAt` más reciente), además de disponer de copias de seguridad manuales en `.json`.
 
-1. Entra en [Firebase Console](https://console.firebase.google.com/) y pulsa **Agregar proyecto**.
-2. En **Descripción general del proyecto**, añade una **Aplicación web (`</>`)** y copia el objeto `firebaseConfig`.
-3. Abre `src/js/firebase-config.js` y pega tus credenciales sustituyendo los valores `"TU_..."`.
-4. **Activar Authentication**:
-   - Ve a **Compilación → Authentication → Comenzar**.
-   - En la pestaña **Sign-in method**, habilita:
-     - **Google** (recomendado para iniciar sesión en un toque).
-     - **Correo electrónico/contraseña**.
-   - En **Settings → Authorized domains**, asegúrate de añadir tu dominio final (por ejemplo `tu-usuario.github.io` o `tu-app.vercel.app`). `localhost` ya viene autorizado por defecto.
-5. **Activar Cloud Firestore**:
-   - Ve a **Compilación → Firestore Database → Crear base de datos** (modo producción, región `europe-west1` o la más cercana).
-   - En la pestaña **Reglas**, pega las siguientes reglas de seguridad y pulsa **Publicar**:
+- **SDK modular vía CDN:** cargado desde `gstatic.com` (`firebase-app`, `firebase-auth`, `firebase-firestore`) en [src/js/firebase-config.js](../src/js/firebase-config.js).
+- **Authentication:** habilitado con **Google Sign-In** y **Correo electrónico/contraseña**, con `josers21.github.io` y `localhost` en la lista de dominios autorizados.
+- **Modelo y reglas de Firestore:** los entrenamientos se almacenan bajo `users/{uid}/workouts/{sessionId}` (por ejemplo `w1_d1`) y están aislados por propietario autenticado:
 
 ```javascript
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Cada usuario solo puede leer/escribir sus propios entrenos
     match /users/{userId}/workouts/{sessionId} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
@@ -58,40 +55,20 @@ service cloud.firestore {
 }
 ```
 
-Los entrenamientos se guardan bajo la ruta: `users/{uid}/workouts/{sessionId}` (por ejemplo `users/abc123/workouts/w1_d1`).
+---
+
+## 3. Telemetría GPX en cliente (Zepp / Amazfit)
+
+El módulo [src/js/gpx-parser.js](../src/js/gpx-parser.js) procesa archivos `.gpx` directamente en el navegador mediante `DOMParser` sin subir ficheros a ningún servidor:
+
+- Recorre los segmentos `<trkseg>` y calcula la distancia acumulada entre puntos `<trkpt>` con la **fórmula de Haversine**.
+- Calcula el tiempo total, tiempo en movimiento, desnivel positivo acumulado y ritmo medio (`min/km`).
+- Extrae la frecuencia cardíaca media y máxima leyendo las extensiones `<gpxtpx:hr>` o `<hr>` para rellenar automáticamente el formulario de la sesión.
 
 ---
 
-## 3. Cómo exportar archivos `.gpx` desde Zepp (Amazfit Active 3)
+## 4. Despliegue en producción (GitHub Pages + PWA)
 
-1. Abre la app **Zepp** en tu móvil y entra en el entrenamiento que acabas de hacer.
-2. Pulsa el icono de **compartir / tres puntos (`...`)** arriba a la derecha.
-3. Selecciona **Exportar datos → GPX** y guarda el `.gpx` en tu móvil o envíatelo.
-4. En la web-app, pulsa **Registrar entreno** en la sesión correspondiente y selecciona o arrastra el archivo `.gpx`: se calcularán automáticamente fecha, distancia (Haversine), duración en movimiento, ritmo medio y frecuencia cardíaca media/máxima.
-
----
-
-## 4. Despliegue gratuito
-
-### Opción A: GitHub Pages
-1. Sube esta carpeta a un repositorio de GitHub (por ejemplo `plan-15k-valencia`).
-2. Ve a **Settings → Pages → Build and deployment**.
-3. En **Source**, elige `Deploy from a branch`, selecciona la rama `main` y la carpeta `/ (root)`.
-4. Guarda y en ~1 minuto tendrás tu PWA publicada en `https://TU_USUARIO.github.io/plan-15k-valencia/` con HTTPS (necesario para instalar la PWA y usar Service Worker).
-
-### Opción B: Vercel
-1. Entra en [vercel.com](https://vercel.com/) e importa tu repositorio de GitHub (o ejecuta `npx vercel` desde la raíz del proyecto).
-2. Deja **Framework Preset** en `Other` y **Output Directory** vacío (sirve la raíz estática).
-3. Pulsa **Deploy**. Obtendrás un dominio `.vercel.app` con HTTPS listo para instalar en tu móvil como app nativa.
-
----
-
-## 5. Prueba en local
-
-Desde la raíz del proyecto ejecuta:
-
-```bash
-npx serve -l 3000 .
-```
-
-Abre `http://localhost:3000` en Chrome/Edge/Safari.
+- **Publicación continua desde `main`:** el repositorio se sirve directamente desde la raíz (`/`) de la rama `main` mediante **GitHub Pages** con **Enforce HTTPS** activado, requisito necesario para el registro del Service Worker y la instalación como PWA en Android, iOS y escritorio. Al carecer de paso de compilación, cada `git push` a `main` actualiza producción automáticamente. La carpeta local `themes/` empleada para pruebas visuales queda excluida del repositorio en `.gitignore`.
+- **Ciclo de actualizaciones del Service Worker ([sw.js](../sw.js)):** utiliza la caché versionada `noruego-15k-v12` con estrategia **network-first con fallback a caché** para HTML y assets del mismo origen, apoyada por parámetros de versión (`?v=12`) en `index.html`. Los endpoints de Firebase y Google APIs (`BYPASS_HOSTS`) se excluyen de la caché del SW.
+- **Entorno local:** para desarrollo y verificación en local se sirve la raíz con `npx serve -l 3000 .` en `http://localhost:3000`.
