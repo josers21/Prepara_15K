@@ -493,6 +493,16 @@ body {
   transition: transform 200ms ease, background-color 200ms ease, border-color 200ms ease;
 }
 
+html.header-hidden .app-header {
+  transform: translateY(calc(-100% - 8px));
+  box-shadow: none;
+  pointer-events: none;
+}
+
+html.header-hidden .phase-sticky-header {
+  top: env(safe-area-inset-top, 0px);
+}
+
 .theme-ribbon {
   height: 10px;
   width: 100%;
@@ -668,14 +678,6 @@ body {
   }
   .brand-subtitle {
     display: none;
-  }
-  html.header-hidden .app-header {
-    transform: translateY(calc(-100% - 8px));
-    box-shadow: none;
-    pointer-events: none;
-  }
-  html.header-hidden .phase-sticky-header {
-    top: env(safe-area-inset-top, 0px);
   }
   .toast {
     bottom: calc(82px + env(safe-area-inset-bottom, 0px));
@@ -2303,9 +2305,6 @@ body.modal-open {
 
 /* ==================== RESPONSIVE BREAKPOINTS ==================== */
 @media (min-width: 640px) {
-  .app-header {
-    transform: none !important;
-  }
   .zones-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

@@ -1,11 +1,11 @@
-const CACHE_NAME = 'noruego-15k-v10';
+const CACHE_NAME = 'noruego-15k-v11';
 
 const PRECACHE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './src/css/styles.css?v=10',
-  './src/js/app.js?v=10',
+  './src/css/styles.css?v=11',
+  './src/js/app.js?v=11',
   './src/js/firebase-config.js',
   './src/js/gpx-parser.js',
   './public/icons/icon.svg',

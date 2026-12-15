@@ -2242,7 +2242,6 @@ function setupAutoHideHeader() {
   if (!header) return;
 
   const root = document.documentElement;
-  const mobileMq = window.matchMedia('(max-width: 639px)');
   const reducedMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
   let lastY = window.scrollY || 0;
   let ticking = false;
@@ -2258,7 +2257,6 @@ function setupAutoHideHeader() {
       Boolean(document.activeElement?.matches?.(':focus-visible'));
 
     if (
-      !mobileMq.matches ||
       reducedMotionMq.matches ||
       document.body.classList.contains('modal-open') ||
       hasKeyboardFocus ||
@@ -2293,9 +2291,6 @@ function setupAutoHideHeader() {
 
   header.addEventListener('focusin', (e) => {
     if (e.target?.matches?.(':focus-visible')) showHeader();
-  });
-  mobileMq.addEventListener?.('change', () => {
-    if (!mobileMq.matches) showHeader();
   });
   reducedMotionMq.addEventListener?.('change', () => {
     if (reducedMotionMq.matches) showHeader();
