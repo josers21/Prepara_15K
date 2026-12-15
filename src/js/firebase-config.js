@@ -5,7 +5,7 @@
  * 1. Crea un proyecto en https://console.firebase.google.com/
  * 2. Añade una app Web y copia tu objeto `firebaseConfig` aquí debajo.
  * 3. Activa Authentication (Google y Correo/contraseña) y Cloud Firestore.
- *    (Consulta docs/README.md para ver el paso a paso completo).
+ *    (Consulta README.md para ver la arquitectura y las reglas de Firestore).
  */
 
 // Credenciales del proyecto obtenidas en Firebase Console (Configuracion -> Tus apps)

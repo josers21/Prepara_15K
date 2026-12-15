@@ -43,8 +43,6 @@ El proyecto prescinde de *bundlers*, transpiladores o *frameworks*: se apoya dir
 │       ├── app.js              # Plan de 18 semanas, estado, sync híbrida, SVG y calc
 │       ├── gpx-parser.js       # Lector GPX en cliente (Haversine, ritmo, desnivel y FC)
 │       └── firebase-config.js  # Configuración modular Firebase Auth + Cloud Firestore
-└── docs/
-    └── README.md               # Notas de configuración de Firebase y entorno
 ```
 
 ---
@@ -55,16 +53,29 @@ La aplicación está desplegada en **GitHub Pages** en [`https://josers21.github
 
 1. **Entrega directa desde `main` con HTTPS forzado:** GitHub Pages publica directamente la raíz (`/`) de la rama `main` con **Enforce HTTPS** activado, requisito obligatorio en navegadores modernos para registrar el Service Worker y permitir la instalación de la PWA en Android, iOS y escritorio. Al no existir paso de compilación, cada *push* a `main` actualiza producción en ~1–2 minutos. Los archivos locales de pruebas de estilos (`themes/`) quedan excluidos del despliegue mediante `.gitignore`.
 2. **Service Worker y ciclo de actualizaciones (`sw.js`):** la caché versionada (`noruego-15k-v12`) utiliza una estrategia **network-first con respaldo en caché** tanto para la navegación HTML como para los assets del mismo origen, combinada con parámetros de versión (`?v=12`) en `index.html`. Esto garantiza que las actualizaciones desplegadas en GitHub Pages se apliquen al instante al recargar con red, manteniendo el funcionamiento completo sin conexión a partir de la caché local. Las peticiones a Firebase y Google APIs (`BYPASS_HOSTS`) se excluyen de la caché del Service Worker para no interferir con la autenticación ni la sincronización.
-3. **Backend serverless con Firebase en producción:** la sincronización entre móvil y ordenador opera contra Firebase (`prepara-15k`) con **Authentication** (Google Sign-In y correo/contraseña) y **Cloud Firestore** almacenando cada sesión bajo `users/{uid}/workouts/{sessionId}` con reglas de seguridad que restringen lectura y escritura al propietario autenticado (`request.auth.uid == userId`). El dominio de producción `josers21.github.io` está registrado en *Authorized domains* de Firebase Auth para habilitar el flujo OAuth en GitHub Pages.
+3. **Backend serverless con Firebase en producción:** la sincronización entre móvil y ordenador opera contra Firebase (`prepara-15k`) con **Authentication** (Google Sign-In y correo/contraseña) y **Cloud Firestore** almacenando cada sesión bajo `users/{uid}/workouts/{sessionId}`. El dominio de producción `josers21.github.io` (junto con `localhost` para pruebas) está autorizado en Firebase Auth para habilitar el flujo OAuth en GitHub Pages, y las reglas de seguridad de Firestore restringen lectura y escritura al propietario autenticado:
+
+```javascript
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/workouts/{sessionId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+```
 
 ---
 
 ## Desarrollo local
 
-Para probar la PWA en local (requerido para módulos ES y Service Worker):
+Para ejecutar la PWA en local (requerido para módulos ES y Service Worker):
 
 ```bash
 npx serve -l 3000 .
 ```
-
-Si se quiere replicar el proyecto con otra instancia propia de Firebase, en [docs/README.md](docs/README.md) se recogen las credenciales, reglas de Firestore y detalles de entorno.
